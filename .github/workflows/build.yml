@@ -1,0 +1,51 @@
+# Tests à chaque push ; application macOS (.dmg) construite et vérifiée à chaque push sur main.
+# Dépôt public : minutes GitHub Actions gratuites. Le .dmg est à télécharger dans l'onglet Actions
+# (artefact) ou dans la Release créée pour chaque nouveau numéro de version (app/__init__.py).
+name: Build
+
+on:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - run: pip install -e ".[dev]" && python -m pytest -q
+
+  macos:
+    name: macOS (Apple Silicon)
+    needs: tests
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    env: { PYTHONUTF8: "1" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11" }
+      - uses: pnpm/action-setup@v4
+        with: { version: 10 }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: pnpm, cache-dependency-path: frontend/pnpm-lock.yaml }
+      - run: bash packaging/build_macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Tickets-de-courses-macOS
+          path: dist/Tickets-de-courses-macOS.dmg
+          retention-days: 30
+      - name: Release pour chaque nouvelle version
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          VERSION=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' app/__init__.py)
+          gh release view "v$VERSION" >/dev/null 2>&1 && { echo "v$VERSION existe déjà."; exit 0; }
+          gh release create "v$VERSION" dist/Tickets-de-courses-macOS.dmg --title "Tickets de courses $VERSION" \
+            --notes "Ouvrir le .dmg, glisser « Tickets de courses » dans Applications. Premier lancement : clic droit › Ouvrir (application non signée par Apple)."
+    permissions:
+      contents: write

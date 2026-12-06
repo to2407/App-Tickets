@@ -1,0 +1,514 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T11:36:02.742Z",
+  "title": "Design System: Tickets de courses",
+  "extensions": {
+    "colorMeta": {
+      "ardoise": {
+        "role": "primary",
+        "displayName": "Slate Green-Black",
+        "canonical": "oklch(29.6% 0.020 163)",
+        "tonalRamp": [
+          "oklch(15% 0.008 163)",
+          "oklch(27% 0.012 163)",
+          "oklch(39% 0.015 163)",
+          "oklch(51% 0.018 163)",
+          "oklch(63% 0.017 163)",
+          "oklch(75% 0.014 163)",
+          "oklch(86% 0.011 163)",
+          "oklch(95% 0.008 163)"
+        ]
+      },
+      "ardoise-2": {
+        "role": "primary",
+        "displayName": "Slate Lifted",
+        "canonical": "oklch(34.5% 0.022 163)",
+        "tonalRamp": [
+          "oklch(15% 0.009 163)",
+          "oklch(27% 0.013 163)",
+          "oklch(39% 0.017 163)",
+          "oklch(51% 0.021 163)",
+          "oklch(63% 0.019 163)",
+          "oklch(75% 0.016 163)",
+          "oklch(86% 0.012 163)",
+          "oklch(95% 0.009 163)"
+        ]
+      },
+      "jaune": {
+        "role": "secondary",
+        "displayName": "Chalk Yellow",
+        "canonical": "oklch(85.0% 0.146 90)",
+        "tonalRamp": [
+          "oklch(15% 0.061 90)",
+          "oklch(27% 0.087 90)",
+          "oklch(39% 0.112 90)",
+          "oklch(51% 0.138 90)",
+          "oklch(63% 0.129 90)",
+          "oklch(75% 0.104 90)",
+          "oklch(86% 0.080 90)",
+          "oklch(95% 0.061 90)"
+        ]
+      },
+      "cat-alimentation": {
+        "role": "tertiary",
+        "displayName": "Category: Alimentation",
+        "canonical": "oklch(63.2% 0.123 148)",
+        "tonalRamp": [
+          "oklch(15% 0.052 148)",
+          "oklch(27% 0.073 148)",
+          "oklch(39% 0.095 148)",
+          "oklch(51% 0.116 148)",
+          "oklch(63% 0.109 148)",
+          "oklch(75% 0.087 148)",
+          "oklch(86% 0.068 148)",
+          "oklch(95% 0.052 148)"
+        ]
+      },
+      "cat-maison": {
+        "role": "tertiary",
+        "displayName": "Category: Maison",
+        "canonical": "oklch(69.5% 0.125 355)",
+        "tonalRamp": [
+          "oklch(15% 0.052 355)",
+          "oklch(27% 0.074 355)",
+          "oklch(39% 0.096 355)",
+          "oklch(51% 0.118 355)",
+          "oklch(63% 0.111 355)",
+          "oklch(75% 0.089 355)",
+          "oklch(86% 0.069 355)",
+          "oklch(95% 0.052 355)"
+        ]
+      },
+      "cat-hygiene-sante": {
+        "role": "tertiary",
+        "displayName": "Category: Hygiène & santé",
+        "canonical": "oklch(61.2% 0.139 253)",
+        "tonalRamp": [
+          "oklch(15% 0.058 253)",
+          "oklch(27% 0.082 253)",
+          "oklch(39% 0.106 253)",
+          "oklch(51% 0.131 253)",
+          "oklch(63% 0.122 253)",
+          "oklch(75% 0.098 253)",
+          "oklch(86% 0.076 253)",
+          "oklch(95% 0.058 253)"
+        ]
+      },
+      "cat-carburant-transport": {
+        "role": "tertiary",
+        "displayName": "Category: Carburant & transport",
+        "canonical": "oklch(69.4% 0.136 46)",
+        "tonalRamp": [
+          "oklch(15% 0.057 46)",
+          "oklch(27% 0.080 46)",
+          "oklch(39% 0.104 46)",
+          "oklch(51% 0.128 46)",
+          "oklch(63% 0.120 46)",
+          "oklch(75% 0.096 46)",
+          "oklch(86% 0.074 46)",
+          "oklch(95% 0.057 46)"
+        ]
+      },
+      "cat-vetements": {
+        "role": "tertiary",
+        "displayName": "Category: Vêtements",
+        "canonical": "oklch(63.1% 0.136 292)",
+        "tonalRamp": [
+          "oklch(15% 0.057 292)",
+          "oklch(27% 0.081 292)",
+          "oklch(39% 0.104 292)",
+          "oklch(51% 0.128 292)",
+          "oklch(63% 0.120 292)",
+          "oklch(75% 0.096 292)",
+          "oklch(86% 0.075 292)",
+          "oklch(95% 0.057 292)"
+        ]
+      },
+      "cat-loisirs": {
+        "role": "tertiary",
+        "displayName": "Category: Loisirs",
+        "canonical": "oklch(64.9% 0.113 178)",
+        "tonalRamp": [
+          "oklch(15% 0.047 178)",
+          "oklch(27% 0.067 178)",
+          "oklch(39% 0.087 178)",
+          "oklch(51% 0.106 178)",
+          "oklch(63% 0.100 178)",
+          "oklch(75% 0.080 178)",
+          "oklch(86% 0.062 178)",
+          "oklch(95% 0.047 178)"
+        ]
+      },
+      "cat-autre": {
+        "role": "tertiary",
+        "displayName": "Category: Autre",
+        "canonical": "oklch(70.2% 0.012 150)",
+        "tonalRamp": [
+          "oklch(15% 0.005 150)",
+          "oklch(27% 0.007 150)",
+          "oklch(39% 0.009 150)",
+          "oklch(51% 0.011 150)",
+          "oklch(63% 0.010 150)",
+          "oklch(75% 0.008 150)",
+          "oklch(86% 0.006 150)",
+          "oklch(95% 0.005 150)"
+        ]
+      },
+      "craie": {
+        "role": "neutral",
+        "displayName": "Chalk White",
+        "canonical": "oklch(95.4% 0.011 101)",
+        "tonalRamp": [
+          "oklch(15% 0.004 101)",
+          "oklch(27% 0.006 101)",
+          "oklch(39% 0.008 101)",
+          "oklch(51% 0.010 101)",
+          "oklch(63% 0.009 101)",
+          "oklch(75% 0.008 101)",
+          "oklch(86% 0.006 101)",
+          "oklch(95% 0.004 101)"
+        ]
+      },
+      "craie-douce": {
+        "role": "neutral",
+        "displayName": "Soft Chalk",
+        "canonical": "oklch(84.5% 0.012 133)",
+        "tonalRamp": [
+          "oklch(15% 0.005 133)",
+          "oklch(27% 0.007 133)",
+          "oklch(39% 0.009 133)",
+          "oklch(51% 0.011 133)",
+          "oklch(63% 0.011 133)",
+          "oklch(75% 0.009 133)",
+          "oklch(86% 0.007 133)",
+          "oklch(95% 0.005 133)"
+        ]
+      },
+      "fond": {
+        "role": "neutral",
+        "displayName": "Cool Ground",
+        "canonical": "oklch(96.5% 0.005 118)",
+        "tonalRamp": [
+          "oklch(15% 0.002 118)",
+          "oklch(27% 0.003 118)",
+          "oklch(39% 0.004 118)",
+          "oklch(51% 0.005 118)",
+          "oklch(63% 0.005 118)",
+          "oklch(75% 0.004 118)",
+          "oklch(86% 0.003 118)",
+          "oklch(95% 0.002 118)"
+        ]
+      },
+      "carte": {
+        "role": "neutral",
+        "displayName": "Paper",
+        "canonical": "oklch(100.0% 0.000 90)",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(27% 0.000 90)",
+          "oklch(39% 0.000 90)",
+          "oklch(51% 0.000 90)",
+          "oklch(63% 0.000 90)",
+          "oklch(75% 0.000 90)",
+          "oklch(86% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "filet": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(91.5% 0.010 126)",
+        "tonalRamp": [
+          "oklch(15% 0.004 126)",
+          "oklch(27% 0.006 126)",
+          "oklch(39% 0.008 126)",
+          "oklch(51% 0.009 126)",
+          "oklch(63% 0.009 126)",
+          "oklch(75% 0.007 126)",
+          "oklch(86% 0.005 126)",
+          "oklch(95% 0.004 126)"
+        ]
+      },
+      "encre": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(25.2% 0.013 160)",
+        "tonalRamp": [
+          "oklch(15% 0.005 160)",
+          "oklch(27% 0.007 160)",
+          "oklch(39% 0.010 160)",
+          "oklch(51% 0.012 160)",
+          "oklch(63% 0.011 160)",
+          "oklch(75% 0.009 160)",
+          "oklch(86% 0.007 160)",
+          "oklch(95% 0.005 160)"
+        ]
+      },
+      "encre-2": {
+        "role": "neutral",
+        "displayName": "Ink Grey",
+        "canonical": "oklch(48.1% 0.018 158)",
+        "tonalRamp": [
+          "oklch(15% 0.007 158)",
+          "oklch(27% 0.010 158)",
+          "oklch(39% 0.013 158)",
+          "oklch(51% 0.017 158)",
+          "oklch(63% 0.016 158)",
+          "oklch(75% 0.012 158)",
+          "oklch(86% 0.010 158)",
+          "oklch(95% 0.007 158)"
+        ]
+      },
+      "danger": {
+        "role": "neutral",
+        "displayName": "Danger Red",
+        "canonical": "oklch(50.1% 0.178 29)",
+        "tonalRamp": [
+          "oklch(15% 0.075 29)",
+          "oklch(27% 0.106 29)",
+          "oklch(39% 0.137 29)",
+          "oklch(51% 0.168 29)",
+          "oklch(63% 0.158 29)",
+          "oklch(75% 0.126 29)",
+          "oklch(86% 0.098 29)",
+          "oklch(95% 0.075 29)"
+        ]
+      },
+      "succes": {
+        "role": "neutral",
+        "displayName": "Success Green",
+        "canonical": "oklch(46.9% 0.108 151)",
+        "tonalRamp": [
+          "oklch(15% 0.045 151)",
+          "oklch(27% 0.064 151)",
+          "oklch(39% 0.083 151)",
+          "oklch(51% 0.101 151)",
+          "oklch(63% 0.095 151)",
+          "oklch(75% 0.076 151)",
+          "oklch(86% 0.059 151)",
+          "oklch(95% 0.045 151)"
+        ]
+      },
+      "solde-negatif": {
+        "role": "neutral",
+        "displayName": "Negative Chalk",
+        "canonical": "oklch(83.8% 0.090 29)",
+        "tonalRamp": [
+          "oklch(15% 0.038 29)",
+          "oklch(27% 0.053 29)",
+          "oklch(39% 0.069 29)",
+          "oklch(51% 0.085 29)",
+          "oklch(63% 0.079 29)",
+          "oklch(75% 0.064 29)",
+          "oklch(86% 0.049 29)",
+          "oklch(95% 0.038 29)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "craie-solde": {
+        "displayName": "Chalk Balance",
+        "purpose": "The real balance on the slate rail only; min(64px, 16-24cqi) by string length."
+      },
+      "craie-moyen": {
+        "displayName": "Chalk Medium",
+        "purpose": "Bank balance and amount still to be debited on the rail."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Screen titles."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section titles."
+      },
+      "montant": {
+        "displayName": "Amount",
+        "purpose": "Ticket amounts, right-aligned, tabular."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All UI text."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, rail legends, chart text, dates."
+      }
+    },
+    "shadows": [
+      {
+        "name": "row-contact",
+        "value": "0 1px 2px rgb(29 36 32 / 5%)",
+        "purpose": "Ticket rows only."
+      },
+      {
+        "name": "tooltip",
+        "value": "0 6px 18px rgb(20 28 24 / 25%)",
+        "purpose": "Slate chart tooltip."
+      },
+      {
+        "name": "dialog",
+        "value": "0 20px 60px rgb(20 28 24 / 30%)",
+        "purpose": "Photo viewer and QR panel; backdrop rgb(20 28 24 / 55%)."
+      },
+      {
+        "name": "chalk-glow",
+        "value": "text-shadow: 0 0 1px rgb(241 240 232 / 45%)",
+        "purpose": "Chalk texture on Kalam amounts."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-chalk",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Chalk strike and balance rewrite."
+      },
+      {
+        "name": "barrer",
+        "value": "0.4s ease-chalk; scaleX 0 to 1 at rotate(-4deg), origin left",
+        "purpose": "Chalk line strikes a debited amount."
+      },
+      {
+        "name": "ecrire",
+        "value": "0.6s ease-chalk; clip-path inset(0 100% 0 0) to inset(0), opacity 0.4 to 1",
+        "purpose": "Rail balance rewritten when it changes."
+      },
+      {
+        "name": "state",
+        "value": "0.12s-0.15s background-color/border-color",
+        "purpose": "Hover and checked transitions."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "animation and transition none; strike shown drawn",
+        "purpose": "prefers-reduced-motion: reduce."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "narrow",
+        "value": "1180px"
+      },
+      {
+        "name": "min-window",
+        "value": "900px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-principal",
+      "description": "One per screen header, e.g. « Ajouter des tickets ».",
+      "html": "<button class=\"ds-btn ds-btn-principal\">Ajouter des tickets</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:1px solid #c3cac1;border-radius:8px;background:#fff;color:#1d2420;font:550 15px/1.45 -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Helvetica Neue\", Arial, sans-serif;cursor:pointer;transition:background-color .15s,border-color .15s}.ds-btn:hover{background:#eceee9;border-color:#aab2a8}.ds-btn:focus-visible{outline:2px solid #24302a;outline-offset:2px}.ds-btn-principal{background:#24302a;border-color:#24302a;color:#f1f0e8}.ds-btn-principal:hover{background:#2f3d36;border-color:#2f3d36}"
+    },
+    {
+      "name": "Default Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Secondary actions, e.g. « Depuis le téléphone ».",
+      "html": "<button class=\"ds-btn\">Depuis le téléphone</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:1px solid #c3cac1;border-radius:8px;background:#fff;color:#1d2420;font:550 15px/1.45 -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Helvetica Neue\", Arial, sans-serif;cursor:pointer;transition:background-color .15s,border-color .15s}.ds-btn:hover{background:#eceee9;border-color:#aab2a8}.ds-btn:focus-visible{outline:2px solid #24302a;outline-offset:2px}"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Label above, 40px field.",
+      "html": "<label class=\"ds-label\">Solde affiché par la banque<input class=\"ds-input\" value=\"500,00\"></label>",
+      "css": ".ds-label{display:flex;flex-direction:column;gap:4px;font:13px -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Helvetica Neue\", Arial, sans-serif;color:#56615a}.ds-input{font:15px -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Helvetica Neue\", Arial, sans-serif;color:#1d2420;border:1px solid #c8cec5;background:#fff;border-radius:8px;padding:0 11px;height:40px;font-variant-numeric:tabular-nums}.ds-input:focus-visible{outline:2px solid #24302a;outline-offset:0;border-color:#24302a}"
+    },
+    {
+      "name": "Slate Rail",
+      "kind": "nav",
+      "refersTo": "rail",
+      "description": "Sticky rail: chalked real balance, bank, still to debit, navigation.",
+      "html": "<aside class=\"ds-rail\"><div class=\"ds-leg\">Solde réel</div><div class=\"ds-solde\">200,00 €</div><div class=\"ds-leg\">Reste à débiter</div><div class=\"ds-moyen\">− 300,00 €</div><nav><a href=\"#\" aria-current=\"page\">À pointer</a><a href=\"#\">Historique</a></nav></aside>",
+      "css": ".ds-rail{background:#24302a;color:#f1f0e8;padding:28px 24px;width:320px;display:flex;flex-direction:column;gap:6px;font:15px -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Helvetica Neue\", Arial, sans-serif}.ds-leg{font-size:13px;color:#c9cec6}.ds-solde,.ds-moyen{font-family:Kalam,\"Bradley Hand\",cursive;font-weight:700;line-height:1.05;text-shadow:0 0 1px rgb(241 240 232/45%)}.ds-solde{font-size:64px;margin-bottom:16px}.ds-moyen{font-size:28px;color:#f2c94c;margin-bottom:24px}.ds-rail nav{display:flex;flex-direction:column;gap:2px}.ds-rail a{padding:10px 12px;border-radius:8px;color:#f1f0e8;text-decoration:none}.ds-rail a:hover{background:#2f3d36}.ds-rail a[aria-current=page]{background:rgb(241 240 232/13%);font-weight:600}.ds-rail a:focus-visible{outline:2px solid #f1f0e8;outline-offset:2px}"
+    },
+    {
+      "name": "Category Pill",
+      "kind": "chip",
+      "refersTo": "pastille",
+      "description": "Category colour as dot plus 13% tint.",
+      "html": "<span class=\"ds-pill\" style=\"--cat:#4f9e5e\">Alimentation</span>",
+      "css": ".ds-pill{font:12.5px -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Helvetica Neue\", Arial, sans-serif;padding:3px 10px 3px 8px;border-radius:99px;background:color-mix(in oklab,var(--cat) 13%,white);color:#1d2420;display:inline-flex;align-items:center;gap:6px}.ds-pill::before{content:\"\";width:8px;height:8px;border-radius:50%;background:var(--cat)}"
+    },
+    {
+      "name": "Ticket Row with Débité",
+      "kind": "custom",
+      "refersTo": "ticket-row",
+      "description": "Signature: checking Débité strikes the amount in chalk.",
+      "html": "<div class=\"ds-row\"><div><b>Primeur du marché</b><br><small>4 déc.</small></div><span class=\"ds-pill\" style=\"--cat:#4f9e5e\">Alimentation</span><span class=\"ds-amt\">23,40 €</span><label class=\"ds-case\"><input type=\"checkbox\"> Débité</label></div>",
+      "css": ".ds-row{display:grid;grid-template-columns:1fr auto 100px auto;gap:16px;align-items:center;background:#fff;border:1px solid #e1e4dd;border-radius:10px;padding:10px 12px;box-shadow:0 1px 2px rgb(29 36 32/5%);font:15px -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Helvetica Neue\", Arial, sans-serif;color:#1d2420}.ds-row small{color:#56615a;font-size:13px}.ds-pill{font-size:12.5px;padding:3px 10px 3px 8px;border-radius:99px;background:color-mix(in oklab,var(--cat) 13%,white);display:inline-flex;align-items:center;gap:6px}.ds-pill::before{content:\"\";width:8px;height:8px;border-radius:50%;background:var(--cat)}.ds-amt{position:relative;justify-self:end;font-size:17px;font-weight:650;font-variant-numeric:tabular-nums;box-shadow:inset 0 -3px 0 #f2c94c}.ds-row:has(:checked) .ds-amt{box-shadow:none;color:#56615a}.ds-row:has(:checked) .ds-amt::after{content:\"\";position:absolute;left:-4px;right:-4px;top:52%;height:3px;border-radius:2px;background:#24302a;transform:rotate(-4deg)}.ds-case{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer}.ds-case input{appearance:none;width:22px;height:22px;margin:0;border:2px solid #24302a;border-radius:5px;background:#fff center/16px no-repeat;cursor:pointer;transition:background-color .12s}.ds-case input:hover{background-color:#e8ece6}.ds-case input:checked{background-color:#24302a;background-image:url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f1f0e8' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E\")}.ds-case input:focus-visible{outline:2px solid #24302a;outline-offset:2px}"
+    },
+    {
+      "name": "Settings Block",
+      "kind": "card",
+      "refersTo": "bloc",
+      "description": "Paper block on hairline.",
+      "html": "<section class=\"ds-bloc\"><h2>Clé Gemini</h2><p>La clé reste sur cet ordinateur.</p></section>",
+      "css": ".ds-bloc{background:#fff;border:1px solid #e1e4dd;border-radius:12px;padding:22px 24px;display:flex;flex-direction:column;gap:14px;font:15px -apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Helvetica Neue\", Arial, sans-serif;color:#1d2420}.ds-bloc h2{margin:0;font-size:18px;font-weight:650}.ds-bloc p{margin:0}"
+    }
+  ],
+  "narrative": {
+    "northStar": "L'ardoise du primeur",
+    "overview": "The one number that matters, the real balance, is written in chalk on a green-black slate, the way a greengrocer chalks the price of the day. A sticky slate rail on the left carries that number and the four screens; everything to its right is a quiet, cool-grey work surface of white rows on hairline borders, built for pointing tickets off one by one with a phone in the other hand. The chalk is the only hand-made gesture in the system; the rest is calm system type, tabular figures and right-aligned money.\n\nThe world refuses the standard budget dashboard of three stat cards. Density is that of a working list, not a report: rows are compact, controls are 40px tall, and the primary action on the main screen is a single checkbox. Motion exists to show money moving: a chalk stroke strikes a debited amount and the balance is rewritten on the slate.",
+    "keyCharacteristics": [
+      "A 320px sticky slate rail (260px under 1180px wide) holding the chalked balance, the bank balance, the amount still to be debited, and the navigation.",
+      "Kalam 700, self-hosted, only for the rail's amounts; system sans everywhere else.",
+      "Chalk yellow means exactly one thing: money not yet debited.",
+      "One fixed colour per shopping category, carried from the row's pill to every chart.",
+      "Flat white rows on a cool grey ground; depth comes from hairlines, not shadows."
+    ],
+    "rules": [
+      {
+        "name": "The Chalk Yellow Rule",
+        "body": "Yellow marks money not yet debited and nothing else: no highlights, no warnings, no decoration. If an amount has been debited or paid in cash, it loses its yellow.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Colour Per Category Rule",
+        "body": "A category's colour is fixed in `CATEGORIES` and reused wherever the category appears; never pick chart colours independently.",
+        "section": "colors"
+      },
+      {
+        "name": "The Slate Is Structure Rule",
+        "body": "Slate is the frame and the primary action, not an accent. Chart bars in their resting state use a muted slate grey (#7d8c83) so the selected month in full slate stands out.",
+        "section": "colors"
+      },
+      {
+        "name": "The Chalk Only On Slate Rule",
+        "body": "Kalam appears only for the large amounts on the slate rail. Headings, buttons and in-row amounts stay in system type.",
+        "section": "typography"
+      },
+      {
+        "name": "The Tabular Money Rule",
+        "body": "Every amount uses tabular figures (set on `:root`) and aligns right, in French format (1 234,56 €).",
+        "section": "typography"
+      },
+      {
+        "name": "The Hairline Before Shadow Rule",
+        "body": "Cards and blocks separate with a 1px Hairline border on Paper; shadows are reserved for floating layers.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** keep the real balance in Kalam 700 on the slate, sized in container units so it never wraps.",
+      "**Do** use Chalk Yellow (#f2c94c) only for money not yet debited: the rail's « reste à débiter », the 3px amount underline, the chart gap area.",
+      "**Do** take every category colour from `CATEGORIES` in `frontend/src/api.js`.",
+      "**Do** set amounts in tabular figures, right-aligned, in French euro format.",
+      "**Do** separate surfaces with 1px Hairline borders on Paper over Cool Ground.",
+      "**Do** keep the strike-and-rewrite motion under `prefers-reduced-motion` handling: show the end state, skip the animation."
+    ],
+    "donts": [
+      "**Don't** build the three-stat-card budget dashboard; the slate holds the numbers.",
+      "**Don't** use Kalam outside the rail's amounts.",
+      "**Don't** use yellow for warnings, highlights, focus or decoration.",
+      "**Don't** invent per-chart colours for categories.",
+      "**Don't** add shadows to cards or blocks; only floating layers lift."
+    ]
+  }
+}

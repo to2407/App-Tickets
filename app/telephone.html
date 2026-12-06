@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#24302a">
+<title>Tickets de courses · envoi</title>
+<style>
+  :root { --ardoise: #24302a; --craie: #f1f0e8; --craie-douce: #c9cec6; --fond: #f3f4f0; --encre: #1d2420; --encre-2: #56615a;
+    font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; color: var(--encre); background: var(--fond); }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+  header { background: var(--ardoise); color: var(--craie); padding: calc(env(safe-area-inset-top) + 22px) 22px 22px; }
+  header p { margin: 4px 0 0; color: var(--craie-douce); font-size: 15px; }
+  h1 { margin: 0; font-size: 24px; }
+  main { padding: 22px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+  label.bouton { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; border-radius: 12px;
+    font-weight: 650; font-size: 18px; cursor: pointer; border: 1px solid #c3cac1; background: white; }
+  label.bouton.principal { background: var(--ardoise); color: var(--craie); border-color: var(--ardoise); }
+  label.bouton:active { transform: scale(0.99); }
+  label.bouton:focus-within { outline: 3px solid var(--ardoise); outline-offset: 3px; }
+  input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  #etat { margin: 8px 0 0; font-size: 16px; color: var(--encre-2); min-height: 1.5em; }
+  #etat.ok { color: #1f6b3a; font-weight: 600; } #etat.erreur { color: #8c1d18; font-weight: 600; }
+  ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  li { aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #e3e6df; position: relative; }
+  li img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  li.envoi img { opacity: 0.45; } li.erreur { outline: 3px solid #b3261e; }
+  footer { padding: 0 22px calc(env(safe-area-inset-bottom) + 18px); font-size: 14px; color: var(--encre-2); }
+  svg { flex: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tickets de courses</h1>
+  <p>Les photos arrivent directement sur le Mac.</p>
+</header>
+<main>
+  <label class="bouton principal">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z M12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"/></svg>
+    Prendre un ticket en photo
+    <input type="file" accept="image/*" capture="environment">
+  </label>
+  <label class="bouton">
+    Choisir dans mes photos
+    <input type="file" accept="image/*" multiple>
+  </label>
+  <p id="etat" role="status" aria-live="polite">Posez le ticket à plat, bien éclairé, en entier dans la photo.</p>
+  <ul id="envois"></ul>
+</main>
+<footer>Fonctionne tant que l'application est ouverte sur le Mac et que ce téléphone est sur le même Wi-Fi.</footer>
+<script>
+  const jeton = new URLSearchParams(location.search).get('jeton') || ''
+  const etat = document.getElementById('etat')
+  const liste = document.getElementById('envois')
+  let recues = 0
+
+  function dire(texte, classe) { etat.textContent = texte; etat.className = classe || '' }
+
+  async function envoyer(fichier) {
+    const li = document.createElement('li'); li.className = 'envoi'
+    const img = document.createElement('img'); img.alt = ''; img.src = URL.createObjectURL(fichier)
+    li.append(img); liste.prepend(li)
+    const corps = new FormData(); corps.append('photos', fichier)
+    try {
+      const r = await fetch('/photos?jeton=' + encodeURIComponent(jeton), { method: 'POST', body: corps })
+      if (!r.ok) {
+        const d = await r.json().catch(() => ({}))
+        throw new Error(typeof d.detail === 'string' ? d.detail : 'Envoi refusé (' + r.status + ').')
+      }
+      li.className = ''; recues += 1
+      dire(recues + ' ticket' + (recues > 1 ? 's' : '') + ' envoyé' + (recues > 1 ? 's' : '') + ' au Mac.', 'ok')
+    } catch (e) {
+      li.className = 'erreur'
+      dire(e.message === 'Failed to fetch' ? 'Le Mac ne répond pas : l’application est-elle ouverte, sur le même Wi-Fi ?' : e.message, 'erreur')
+    }
+  }
+
+  for (const input of document.querySelectorAll('input[type=file]')) {
+    input.addEventListener('change', async () => {
+      const fichiers = [...input.files]; input.value = ''
+      if (fichiers.length) dire('Envoi en cours…')
+      for (const f of fichiers) await envoyer(f) // une à la fois : réseau domestique et Mac ménagés
+    })
+  }
+</script>
+</body>
+</html>

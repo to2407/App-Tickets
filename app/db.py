@@ -1,0 +1,44 @@
+"""Stockage local : un fichier SQLite dans le dossier de données."""
+
+from __future__ import annotations
+
+import sqlite3
+from contextlib import closing, contextmanager
+from pathlib import Path
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS tickets (
+    id INTEGER PRIMARY KEY,
+    magasin TEXT NOT NULL DEFAULT '',
+    date TEXT,
+    montant_cents INTEGER NOT NULL DEFAULT 0,
+    categorie TEXT NOT NULL DEFAULT 'Autre',
+    especes INTEGER NOT NULL DEFAULT 0,
+    debite INTEGER NOT NULL DEFAULT 0,
+    photo TEXT,
+    statut TEXT NOT NULL DEFAULT 'ok',      -- lecture | a_verifier | ok
+    note TEXT,                              -- message de lecture (erreur Gemini, clé absente…)
+    cree_le TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+CREATE TABLE IF NOT EXISTS soldes (
+    id INTEGER PRIMARY KEY,
+    montant_cents INTEGER NOT NULL,
+    solde_reel_cents INTEGER,               -- figé quand le pointage suivant est saisi
+    saisi_le TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
+);
+"""
+
+
+class Db:
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        with self.tx() as c:
+            c.executescript(SCHEMA)
+
+    @contextmanager
+    def tx(self):
+        """Une connexion par opération : simple et sûr entre les fils du serveur."""
+        with closing(sqlite3.connect(self.path)) as c:
+            c.row_factory = sqlite3.Row
+            with c:
+                yield c
