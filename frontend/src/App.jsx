@@ -79,7 +79,7 @@ function Ardoise({ resume }) {
       </div>
       {resume.a_recevoir_cents > 0 && (
         <div>
-          <div className="craie-legende">Remboursements à recevoir</div>
+          <div className="craie-legende">Reste à créditer</div>
           <div className="craie-moyen">+ {euros(resume.a_recevoir_cents)}</div>
         </div>
       )}

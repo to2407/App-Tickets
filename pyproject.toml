@@ -1,6 +1,6 @@
 [project]
 name = "tickets-courses"
-version = "0.1.6"
+version = "0.1.7"
 description = "Application locale de pointage des tickets de courses : solde réel, historique, indicateurs."
 requires-python = ">=3.11"
 dependencies = [
