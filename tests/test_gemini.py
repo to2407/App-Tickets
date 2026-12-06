@@ -44,3 +44,19 @@ def test_gemini_injoignable_donne_la_cause_technique(monkeypatch):
     message = appeler()
 
     assert "connexion internet" in message and "CERTIFICATE_VERIFY_FAILED" in message
+
+
+def test_reponse_trop_lente_ne_parle_pas_de_connexion(monkeypatch):
+    def urlopen(req, timeout):
+        raise TimeoutError("The read operation timed out")
+    monkeypatch.setattr(gemini.urllib.request, "urlopen", urlopen)
+
+    message = appeler()
+
+    assert "trop de temps" in message and "connexion" not in message
+
+
+def test_gemini_surcharge_propose_de_relire(monkeypatch):
+    refus(monkeypatch, 503, {"error": {"code": 503, "message": "This model is currently experiencing high demand.",
+                                       "status": "UNAVAILABLE"}})
+    assert "surchargé" in appeler()

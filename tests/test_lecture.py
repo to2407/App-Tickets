@@ -178,3 +178,13 @@ def test_rubrique_supprimee_pendant_la_lecture_donne_autre(avec_gemini):
     t = envoyer(client)
 
     assert t["categorie"] == "Autre"
+
+
+def test_ancien_modele_lent_remplace_par_le_modele_rapide(avec_gemini):
+    client, faux = avec_gemini(reponse_gemini('{"magasin": "Grand Frais", "montant": 10.16, "categorie": "Alimentation"}'))
+    client.put("/api/reglages", json={"gemini_modele": "gemini-flash-latest"})  # enregistré par les versions 0.1.x
+
+    envoyer(client)
+
+    assert faux.appels[0]["modele"] == "gemini-flash-lite-latest"
+    assert client.get("/api/reglages").json()["gemini_modele"] == "gemini-flash-lite-latest"

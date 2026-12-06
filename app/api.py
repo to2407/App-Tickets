@@ -35,6 +35,7 @@ class TicketIn(BaseModel):
     montant_cents: int = 0
     categorie: str = AUTRE
     especes: bool = False
+    credit: bool = False  # remboursement : de l'argent qui rentre
 
 
 class TicketPatch(BaseModel):
@@ -67,7 +68,7 @@ class InstallationIn(BaseModel):
 
 def ticket_dict(row) -> dict:
     d = dict(row)
-    d["especes"], d["debite"] = bool(d["especes"]), bool(d["debite"])
+    d["especes"], d["debite"], d["credit"] = bool(d["especes"]), bool(d["debite"]), bool(d["credit"])
     d["photo_url"] = f"/photos/{d['photo']}" if d["photo"] else None
     return d
 
@@ -117,8 +118,8 @@ def create_app(data_dir: Path, appeler_gemini=gemini.appeler, frontend: Path | N
         with db.tx() as c:
             t.categorie = verifier_categorie(c, t.categorie)
             cur = c.execute(
-                "INSERT INTO tickets (magasin, date, montant_cents, categorie, especes) VALUES (?, ?, ?, ?, ?)",
-                (t.magasin, t.date and t.date.isoformat(), t.montant_cents, t.categorie, t.especes))
+                "INSERT INTO tickets (magasin, date, montant_cents, categorie, especes, credit) VALUES (?, ?, ?, ?, ?, ?)",
+                (t.magasin, t.date and t.date.isoformat(), t.montant_cents, t.categorie, t.especes, t.credit))
             return get_ticket(c, cur.lastrowid)
 
     def enregistrer_photos(photos_envoyees: list[UploadFile]) -> list[dict]:
@@ -215,7 +216,7 @@ def create_app(data_dir: Path, appeler_gemini=gemini.appeler, frontend: Path | N
     def voir_reglages():
         r = lire_reglages()
         return {"gemini_cle_definie": bool(r.get("gemini_cle")),
-                "gemini_modele": r.get("gemini_modele") or gemini.MODELE_PAR_DEFAUT}
+                "gemini_modele": gemini.modele(r)}
 
     @app.put("/api/reglages")
     def modifier_reglages(r: ReglagesIn):
@@ -273,7 +274,7 @@ def create_app(data_dir: Path, appeler_gemini=gemini.appeler, frontend: Path | N
         with db.tx() as c:
             # Fige le solde réel du pointage précédent tel qu'il était à la fin de ce pointage.
             c.execute("UPDATE soldes SET solde_reel_cents = montant_cents - ? WHERE id = (SELECT MAX(id) FROM soldes)",
-                      (indicateurs.reste_a_debiter(c),))
+                      (indicateurs.en_attente(c),))
             c.execute("INSERT INTO soldes (montant_cents) VALUES (?)", (s.montant_cents,))
         return resume()
 
@@ -281,13 +282,14 @@ def create_app(data_dir: Path, appeler_gemini=gemini.appeler, frontend: Path | N
     def resume():
         with db.tx() as c:
             solde = c.execute("SELECT montant_cents, saisi_le FROM soldes ORDER BY id DESC LIMIT 1").fetchone()
-            reste = indicateurs.reste_a_debiter(c)
+            reste, recevoir = indicateurs.reste_a_debiter(c), indicateurs.a_recevoir(c)
         banque = solde["montant_cents"] if solde else None
         return {
             "solde_banque_cents": banque,
             "solde_saisi_le": solde["saisi_le"] if solde else None,
             "reste_a_debiter_cents": reste,
-            "solde_reel_cents": None if banque is None else banque - reste,
+            "a_recevoir_cents": recevoir,
+            "solde_reel_cents": None if banque is None else banque - reste + recevoir,
             "version": __version__,
         }
 

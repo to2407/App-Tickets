@@ -103,6 +103,7 @@ def test_sauvegarde_d_avant_les_rubriques_redonne_les_rubriques_de_depart(client
     assert r.status_code == 200, r.text
     assert "Animaux" not in noms(client) and "Maison" in noms(client)
     assert client.get("/api/categories").json()[1]["nb_tickets"] == 1
+    assert client.get("/api/tickets").json()[0]["credit"] is False  # colonne ajoutée aux bases d'avant les crédits
 
 
 def test_rubrique_avec_une_barre_oblique_se_renomme_et_se_supprime(client):

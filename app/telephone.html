@@ -33,7 +33,7 @@
 <body>
 <header>
   <h1>Tickets de courses</h1>
-  <p>Les photos arrivent directement sur le Mac.</p>
+  <p>Les photos arrivent directement sur l’ordinateur.</p>
 </header>
 <main>
   <label class="bouton principal">
@@ -48,7 +48,7 @@
   <p id="etat" role="status" aria-live="polite">Posez le ticket à plat, bien éclairé, en entier dans la photo.</p>
   <ul id="envois"></ul>
 </main>
-<footer>Fonctionne tant que l'application est ouverte sur le Mac et que ce téléphone est sur le même Wi-Fi.</footer>
+<footer>Fonctionne tant que l'application est ouverte sur l’ordinateur et que ce téléphone est sur le même Wi-Fi.</footer>
 <script>
   const jeton = new URLSearchParams(location.search).get('jeton') || ''
   const etat = document.getElementById('etat')
@@ -69,10 +69,10 @@
         throw new Error(typeof d.detail === 'string' ? d.detail : 'Envoi refusé (' + r.status + ').')
       }
       li.className = ''; recues += 1
-      dire(recues + ' ticket' + (recues > 1 ? 's' : '') + ' envoyé' + (recues > 1 ? 's' : '') + ' au Mac.', 'ok')
+      dire(recues + ' ticket' + (recues > 1 ? 's' : '') + ' envoyé' + (recues > 1 ? 's' : '') + ' à l’ordinateur.', 'ok')
     } catch (e) {
       li.className = 'erreur'
-      dire(e.message === 'Failed to fetch' ? 'Le Mac ne répond pas : l’application est-elle ouverte, sur le même Wi-Fi ?' : e.message, 'erreur')
+      dire(e.message === 'Failed to fetch' ? 'L’ordinateur ne répond pas : l’application est-elle ouverte, sur le même Wi-Fi ?' : e.message, 'erreur')
     }
   }
 
@@ -80,7 +80,7 @@
     input.addEventListener('change', async () => {
       const fichiers = [...input.files]; input.value = ''
       if (fichiers.length) dire('Envoi en cours…')
-      for (const f of fichiers) await envoyer(f) // une à la fois : réseau domestique et Mac ménagés
+      for (const f of fichiers) await envoyer(f) // une à la fois : réseau domestique et ordinateur ménagés
     })
   }
 </script>

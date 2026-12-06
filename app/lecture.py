@@ -56,7 +56,7 @@ class Lecture:
         with self.db.tx() as c:
             categories = [r[0] for r in c.execute("SELECT nom FROM categories")]
         chemin = self.photos / row["photo"]
-        reponse = self.appeler(r["gemini_cle"], r.get("gemini_modele") or gemini.MODELE_PAR_DEFAUT,
+        reponse = self.appeler(r["gemini_cle"], gemini.modele(r),
                                chemin.read_bytes(), MIMES[chemin.suffix.lower()], categories)
         champs = gemini.interpreter(reponse, categories)
         with self.db.tx() as c:

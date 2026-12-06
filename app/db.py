@@ -16,7 +16,8 @@ CREATE TABLE IF NOT EXISTS tickets (
     montant_cents INTEGER NOT NULL DEFAULT 0,
     categorie TEXT NOT NULL DEFAULT 'Autre',
     especes INTEGER NOT NULL DEFAULT 0,
-    debite INTEGER NOT NULL DEFAULT 0,
+    debite INTEGER NOT NULL DEFAULT 0,         -- pour un crédit : « Crédité »
+    credit INTEGER NOT NULL DEFAULT 0,         -- remboursement saisi à la main (de l'argent qui rentre)
     photo TEXT,
     statut TEXT NOT NULL DEFAULT 'ok',      -- lecture | a_verifier | ok
     note TEXT,                              -- message de lecture (erreur Gemini, clé absente…)
@@ -44,6 +45,8 @@ class Db:
         """Tables manquantes et rubriques de départ (base neuve ou sauvegarde d'avant les rubriques)."""
         with self.tx() as c:
             c.executescript(SCHEMA)
+            if "credit" not in {r[1] for r in c.execute("PRAGMA table_info(tickets)")}:  # base d'avant les crédits
+                c.execute("ALTER TABLE tickets ADD COLUMN credit INTEGER NOT NULL DEFAULT 0")
             if not c.execute("SELECT 1 FROM categories LIMIT 1").fetchone():
                 c.executemany("INSERT INTO categories (nom, couleur) VALUES (?, ?)", PAR_DEFAUT)
 

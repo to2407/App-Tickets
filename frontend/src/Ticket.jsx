@@ -6,8 +6,9 @@ import Icone from './icones.jsx'
  * Une rangée de ticket : vignette, champs modifiables, cases Espèces et Débité.
  * Espace coche « Débité », flèches haut/bas passent au ticket voisin.
  */
-export default function Ticket({ ticket, categories, onChange, onRetire, onErreur }) {
-  const [ouvert, setOuvert] = useState(ticket.statut === 'a_verifier')
+export default function Ticket({ ticket, categories, ouvrir, onChange, onRetire, onErreur }) {
+  const [ouvert, setOuvert] = useState(ouvrir || ticket.statut === 'a_verifier')
+  const pointe = ticket.credit ? 'crédité' : 'débité' // un crédit se coche quand il arrive sur le compte
   const [barre, setBarre] = useState(false)
   const [coche, setCoche] = useState(null) // affichage immédiat, avant la réponse du serveur
   const debite = coche ?? ticket.debite
@@ -45,29 +46,30 @@ export default function Ticket({ ticket, categories, onChange, onRetire, onErreu
 
   return (
     <li className={`ticket ${ticket.debite ? 'est-debite' : ''} ${lecture ? 'en-lecture' : ''}`} tabIndex={0} onKeyDown={clavier}
-      aria-label={`${ticket.magasin || 'Ticket'}, ${euros(ticket.montant_cents)}, ${ticket.debite ? 'débité' : 'pas encore débité'}`}>
+      aria-label={`${ticket.magasin || (ticket.credit ? 'Crédit' : 'Ticket')}, ${ticket.credit ? 'plus ' : ''}${euros(ticket.montant_cents)}, ${ticket.debite ? pointe : `pas encore ${pointe}`}`}>
       <Vignette ticket={ticket} />
       <div className="ticket-qui">
-        <span className="ticket-magasin">{lecture ? 'Lecture du ticket…' : ticket.magasin || 'Magasin à compléter'}</span>
+        <span className="ticket-magasin">{lecture ? 'Lecture du ticket…' : ticket.magasin || (ticket.credit ? 'Remboursement à compléter' : 'Magasin à compléter')}</span>
         <span className="ticket-date">
           {lecture ? 'Gemini lit la photo' : dateCourte(ticket.date)}
+          {ticket.credit && <span className="badge credit">Crédit</span>}
           {ticket.statut === 'a_verifier' && <span className="badge">À vérifier</span>}
         </span>
       </div>
       <span className="pastille" style={{ '--cat': couleurCategorie(categories, ticket.categorie) }}>{ticket.categorie}</span>
-      <span className={`montant ${barre ? 'barre' : ''} ${!ticket.debite && !ticket.especes ? 'a-debiter' : ''}`}>
-        {euros(ticket.montant_cents)}
+      <span className={`montant ${barre ? 'barre' : ''} ${ticket.credit ? 'credit' : !ticket.debite && !ticket.especes ? 'a-debiter' : ''}`}>
+        {ticket.credit ? `+ ${euros(ticket.montant_cents)}` : euros(ticket.montant_cents)}
       </span>
       {ticket.especes ? (
         <span className="especes">Espèces<br />rien à débiter</span>
       ) : (
         <label className="case debite">
           <input type="checkbox" checked={debite} disabled={lecture} onChange={basculerDebite} />
-          Débité
+          {ticket.credit ? 'Crédité' : 'Débité'}
         </label>
       )}
       <button type="button" className="bouton-icone" onClick={() => setOuvert((o) => !o)} aria-expanded={ouvert}
-        aria-label="Modifier le ticket" disabled={lecture}>
+        aria-label={ticket.credit ? 'Modifier le crédit' : 'Modifier le ticket'} disabled={lecture}>
         <Icone nom="stylo" />
       </button>
       {ouvert && !lecture && <Edition ticket={ticket} categories={categories} modifier={modifier} onFermer={() => setOuvert(false)}
@@ -123,7 +125,7 @@ function Edition({ ticket, categories, modifier, onFermer, onSupprime, onErreur,
     <div className="edition">
       {ticket.note && <p className="note">{ticket.note}</p>}
       <div className="champs">
-        <label>Magasin<input ref={premier} defaultValue={ticket.magasin} onBlur={(e) => e.target.value !== ticket.magasin && modifier({ magasin: e.target.value.trim() })} /></label>
+        <label>{ticket.credit ? 'Nom (magasin, organisme…)' : 'Magasin'}<input ref={premier} defaultValue={ticket.magasin} onBlur={(e) => e.target.value !== ticket.magasin && modifier({ magasin: e.target.value.trim() })} /></label>
         <label>Date<input type="date" defaultValue={ticket.date ?? ''} onChange={(e) => e.target.value && modifier({ date: e.target.value })} /></label>
         <label>Montant (€)<input inputMode="decimal" value={montant} onChange={(e) => setMontant(e.target.value)} onBlur={enregistrerMontant} /></label>
         <label>Catégorie
@@ -131,7 +133,7 @@ function Edition({ ticket, categories, modifier, onFermer, onSupprime, onErreur,
             {categories.map((c) => <option key={c.nom}>{c.nom}</option>)}
           </select>
         </label>
-        <label className="case"><input type="checkbox" checked={ticket.especes} onChange={(e) => modifier({ especes: e.target.checked })} /> Payé en espèces</label>
+        {!ticket.credit && <label className="case"><input type="checkbox" checked={ticket.especes} onChange={(e) => modifier({ especes: e.target.checked })} /> Payé en espèces</label>}
       </div>
       <div className="actions">
         {ticket.statut === 'a_verifier' && <button type="button" className="bouton principal" onClick={() => { modifier({ statut: 'ok' }); onFermer() }}><Icone nom="valider" /> C'est juste</button>}

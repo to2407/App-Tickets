@@ -4,6 +4,7 @@ import Icone from './icones.jsx'
 import Ticket from './Ticket.jsx'
 
 export default function Pointer({ resume, rechargerResume, categories }) {
+  const [nouveau, setNouveau] = useState(null) // ligne saisie à la main, ouverte pour être remplie
   const [nonDebites, recharger, erreurChargement] = useCharge('/api/tickets?debite=false')
   // Un ticket payé en espèces ne sera jamais débité : il quitte la liste une fois vérifié.
   const tickets = nonDebites?.filter((t) => !(t.especes && t.statut === 'ok'))
@@ -31,8 +32,12 @@ export default function Pointer({ resume, rechargerResume, categories }) {
     setEnvoi(false); toutRecharger()
   }
 
-  async function saisirSansPhoto() {
-    try { await api('/api/tickets', { methode: 'POST', json: { date: new Date().toISOString().slice(0, 10) } }) } catch (e) { setErreur(e.message) }
+  // Saisie à la main (ticket sans photo, ou crédit) : la ligne s'ouvre directement pour être remplie.
+  async function saisir(credit) {
+    try {
+      const t = await api('/api/tickets', { methode: 'POST', json: { date: new Date().toISOString().slice(0, 10), credit } })
+      setNouveau(t.id)
+    } catch (e) { setErreur(e.message) }
     toutRecharger()
   }
 
@@ -61,7 +66,8 @@ export default function Pointer({ resume, rechargerResume, categories }) {
             <Icone nom="photo" /> Ajouter des photos
           </button>
           <Telephone onErreur={setErreur} onRafraichir={toutRecharger} />
-          <button type="button" className="bouton" onClick={saisirSansPhoto}><Icone nom="stylo" /> Saisir sans photo</button>
+          <button type="button" className="bouton" onClick={() => saisir(false)}><Icone nom="stylo" /> Saisir sans photo</button>
+          <button type="button" className="bouton" onClick={() => saisir(true)}><Icone nom="plus" /> Ajouter un crédit</button>
         </div>
         <input ref={choixFichiers} type="file" accept="image/*,.heic,.heif" multiple hidden
           onChange={(e) => { envoyer([...e.target.files]); e.target.value = '' }} />
@@ -78,7 +84,7 @@ export default function Pointer({ resume, rechargerResume, categories }) {
         <>
           <p className="consigne">{total} ticket{total > 1 ? 's' : ''} pas encore débité{total > 1 ? 's' : ''}. Cochez « Débité » quand la dépense apparaît sur votre compte (Espace pour cocher, flèches pour passer au suivant).</p>
           <ul className="tickets" ref={liste}>
-            {tickets.map((t) => <Ticket key={t.id} ticket={t} categories={categories} onChange={toutRecharger} onRetire={retirer} onErreur={setErreur} />)}
+            {tickets.map((t) => <Ticket key={t.id} ticket={t} categories={categories} ouvrir={t.id === nouveau} onChange={toutRecharger} onRetire={retirer} onErreur={setErreur} />)}
           </ul>
         </>
       ))}

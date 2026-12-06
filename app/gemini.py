@@ -11,7 +11,16 @@ import urllib.request
 
 from app.categories import AUTRE
 
-MODELE_PAR_DEFAUT = "gemini-flash-latest"
+MODELE_PAR_DEFAUT = "gemini-flash-lite-latest"  # 4 s par ticket, sans réflexion
+# Ancien réglage par défaut des versions 0.1.x : ce modèle « réfléchit » avant de répondre, 30 s à plus de 90 s,
+# souvent surchargé (mesuré le 6/12/2026 sur un vrai ticket, même résultat que le modèle rapide).
+ANCIENS_DEFAUTS = {"gemini-flash-latest"}
+
+
+def modele(reglages: dict) -> str:
+    choisi = reglages.get("gemini_modele") or ""
+    return MODELE_PAR_DEFAUT if choisi in ("", *ANCIENS_DEFAUTS) else choisi
+
 
 def prompt(categories: list[str]) -> str:
     return (
@@ -41,6 +50,7 @@ ERREURS = {
     403: CLE_REFUSEE,
     404: "Modèle Gemini introuvable : changez-le dans Réglages.",
     429: "Quota gratuit Gemini épuisé pour le moment : réessayez plus tard (bouton « Relire »).",
+    503: "Gemini est surchargé en ce moment : réessayez dans quelques minutes (bouton « Relire »).",
 }
 
 
@@ -68,6 +78,8 @@ def appeler(cle: str, modele: str, image: bytes, mime: str, categories: list[str
             raise RuntimeError(CLE_REFUSEE) from e
         raise RuntimeError(ERREURS.get(e.code, f"Gemini a répondu une erreur ({e.code}).")) from e
     except (urllib.error.URLError, TimeoutError) as e:
+        if isinstance(e, TimeoutError) or isinstance(getattr(e, "reason", None), TimeoutError):
+            raise RuntimeError("Gemini met trop de temps à répondre : réessayez (bouton « Relire »).") from e
         raise RuntimeError(f"Gemini injoignable : vérifiez la connexion internet. (Détail : {getattr(e, 'reason', e)})") from e
 
 
