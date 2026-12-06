@@ -185,7 +185,9 @@ input[type="checkbox"]:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .edition { grid-column: 1 / -1; border-top: 1px solid var(--filet); padding-top: 14px; margin-top: 2px; display: flex; flex-direction: column; gap: 14px; }
 .note { font-size: 14px; color: var(--ardoise); background: #e6ebe7; border-radius: 8px; padding: 8px 12px; }
-.champs { display: grid; grid-template-columns: 1.6fr 1fr 0.8fr 1.3fr auto; gap: 12px; align-items: end; }
+/* minmax(0, …) : sans lui, la largeur naturelle des champs pousse « Payé en espèces » hors du ticket. */
+.champs { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(136px, 1fr) minmax(88px, 0.8fr) minmax(0, 1.3fr) auto; gap: 12px; align-items: end; }
+.champs > label, .champs input, .champs select { min-width: 0; }
 .champs .case { padding-bottom: 9px; }
 
 dialog { border: 0; border-radius: 14px; padding: 0; box-shadow: 0 20px 60px rgb(20 28 24 / 30%); }
