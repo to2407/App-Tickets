@@ -126,3 +126,34 @@ def test_un_revenu_automatique_ne_compte_pas_dans_les_depenses(client, jour):
     assert r["total_cents"] == 60000 - 2000  # le loyer compte, le remboursement retranche, le salaire non
     assert r["par_categorie"] == [{"nom": "Maison", "total_cents": 60000}]
     assert client.get("/api/resume").json()["a_recevoir_cents"] == 180000 + 2000
+
+
+def test_a_venir_et_solde_prevu_en_fin_de_mois(client, jour):
+    client.post("/api/soldes", json={"montant_cents": 250000})
+    salaire(client, nom="Loyer RENNES", montant_cents=25000, jour=20)          # crédit à venir le 20
+    salaire(client, nom="EDF", montant_cents=12500, credit=False, jour=28)     # débit à venir le 28
+    salaire(client, nom="Salaire KJ", montant_cents=100000, jour=1)            # passé : en janvier
+    jour["aujourdhui"] = dt.date(2026, 12, 6)
+
+    r = client.get("/api/resume").json()
+
+    assert [(l["nom"], l["prochaine"]) for l in r["a_venir"]] == [("Loyer RENNES", "2026-12-20"), ("EDF", "2026-12-28")]
+    assert r["fin_mois"] == "2026-12-31"
+    assert r["prevu_fin_mois_cents"] == 250000 + 25000 - 12500
+
+
+def test_une_ligne_arrivee_quitte_a_venir_et_compte_deja_dans_le_solde_reel(client, jour):
+    client.post("/api/soldes", json={"montant_cents": 250000})
+    salaire(client, nom="EDF", montant_cents=12500, credit=False, jour=5)
+    jour["aujourdhui"] = dt.date(2026, 12, 5)
+
+    r = client.get("/api/resume").json()
+
+    assert r["a_venir"] == []
+    assert r["solde_reel_cents"] == r["prevu_fin_mois_cents"] == 250000 - 12500  # pas compté deux fois
+
+
+def test_pas_de_solde_prevu_sans_solde_banque_ni_ligne_automatique(client):
+    assert client.get("/api/resume").json()["prevu_fin_mois_cents"] is None
+    client.post("/api/soldes", json={"montant_cents": 1000})
+    assert client.get("/api/resume").json()["prevu_fin_mois_cents"] is None

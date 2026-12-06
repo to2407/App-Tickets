@@ -69,6 +69,13 @@ function Ardoise({ resume }) {
         </div>
         {!connu && <p className="craie-aide">Saisissez le solde affiché par votre banque pour le calculer.</p>}
       </div>
+      {resume.prevu_fin_mois_cents != null && (
+        <div>
+          {/* solde réel + lignes automatiques encore à venir ce mois-ci */}
+          <div className="craie-legende">Prévu au {new Date(`${resume.fin_mois}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}</div>
+          <div className={`craie-moyen ${resume.prevu_fin_mois_cents < 0 ? 'negatif' : ''}`}>{euros(resume.prevu_fin_mois_cents)}</div>
+        </div>
+      )}
       <div>
         <div className="craie-legende">Banque{resume.solde_saisi_le && ` · saisi le ${new Date(resume.solde_saisi_le.replace(' ', 'T')).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })}`}</div>
         <div className="craie-moyen">{euros(resume.solde_banque_cents)}</div>

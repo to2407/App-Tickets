@@ -342,17 +342,28 @@ def create_app(data_dir: Path, appeler_gemini=gemini.appeler, frontend: Path | N
 
     @app.get("/api/resume")
     def resume():
+        auj = aujourdhui()
+        fin_mois = recurrentes.echeance(auj.year, auj.month, 31)
         with db.tx() as c:
-            recurrentes.generer(c, aujourdhui())
+            recurrentes.generer(c, auj)
             solde = c.execute("SELECT montant_cents, saisi_le FROM soldes ORDER BY id DESC LIMIT 1").fetchone()
             reste, recevoir = indicateurs.reste_a_debiter(c), indicateurs.a_recevoir(c)
+            # Lignes automatiques des jours suivants ce mois-ci ; celles déjà arrivées sont dans les tickets.
+            a_venir = [recurrente_dict(r) for r in c.execute(
+                "SELECT * FROM recurrentes WHERE prochaine <= ? ORDER BY prochaine, id", (fin_mois.isoformat(),))]
+            avec_lignes_auto = c.execute("SELECT 1 FROM recurrentes LIMIT 1").fetchone() is not None
         banque = solde["montant_cents"] if solde else None
+        reel = None if banque is None else banque - reste + recevoir
+        prevu = sum(l["montant_cents"] if l["credit"] else -l["montant_cents"] for l in a_venir)
         return {
             "solde_banque_cents": banque,
             "solde_saisi_le": solde["saisi_le"] if solde else None,
             "reste_a_debiter_cents": reste,
             "a_recevoir_cents": recevoir,
-            "solde_reel_cents": None if banque is None else banque - reste + recevoir,
+            "solde_reel_cents": reel,
+            "a_venir": a_venir,
+            "fin_mois": fin_mois.isoformat(),
+            "prevu_fin_mois_cents": reel + prevu if reel is not None and avec_lignes_auto else None,
             "version": __version__,
         }
 

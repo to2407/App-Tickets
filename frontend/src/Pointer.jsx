@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api, aujourdhuiIso, euros, lireEuros, useCharge } from './api.js'
+import { api, aujourdhuiIso, couleurCategorie, euros, lireEuros, useCharge } from './api.js'
 import Icone from './icones.jsx'
 import Ticket from './Ticket.jsx'
 
@@ -80,6 +80,8 @@ export default function Pointer({ resume, rechargerResume, categories }) {
 
       {(erreur || erreurChargement) && <p className="erreur" role="alert">{erreur || erreurChargement}<button type="button" className="bouton-icone" onClick={() => setErreur(null)} aria-label="Fermer le message"><Icone nom="fermer" taille={16} /></button></p>}
 
+      <AVenir lignes={resume?.a_venir} categories={categories} />
+
       {tickets && (total === 0 ? (
         <div className="vide">
           <p className="vide-titre">Rien à pointer.</p>
@@ -152,5 +154,37 @@ function Telephone({ onErreur, onRafraichir }) {
         <button type="button" className="bouton principal" onClick={() => dialogue.current.close()}>J'ai fini</button>
       </dialog>
     </>
+  )
+}
+
+/** Lignes automatiques encore à venir ce mois-ci : pas encore des tickets, elles ne se cochent pas. */
+function AVenir({ lignes, categories }) {
+  if (!lignes?.length) return null
+  return (
+    <section className="a-venir" aria-labelledby="a-venir-titre">
+      <div className="a-venir-entete">
+        <h2 id="a-venir-titre">À venir ce mois-ci</h2>
+        <a href="#/reglages" className="lien">Modifier dans Réglages</a>
+      </div>
+      <ul className="tickets">
+        {lignes.map((l) => {
+          const date = new Date(`${l.prochaine}T12:00:00`)
+          return (
+            <li key={l.id} className="ticket prevu">
+              <span className="jour-prevu" aria-hidden="true">
+                <strong>{date.getDate()}</strong>{date.toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '')}
+              </span>
+              <div className="ticket-qui">
+                <span className="ticket-magasin">{l.nom}</span>
+                <span className="ticket-date">Arrive le {date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}<span className="badge auto">Auto</span></span>
+              </div>
+              <span className="pastille" style={{ '--cat': couleurCategorie(categories, l.categorie) }}>{l.categorie}</span>
+              <span className={`montant ${l.credit ? 'credit' : ''}`}>{l.credit ? `+ ${euros(l.montant_cents)}` : euros(l.montant_cents)}</span>
+              <span className="petit">À venir</span>
+            </li>
+          )
+        })}
+      </ul>
+    </section>
   )
 }
