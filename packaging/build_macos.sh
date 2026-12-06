@@ -11,7 +11,8 @@ python -m PyInstaller packaging/tickets.spec --noconfirm --clean
 APP="dist/Tickets de courses.app"
 # Signature ad hoc (pas de compte développeur Apple) : nécessaire sur Apple Silicon.
 codesign --force --deep --sign - "$APP"
-"$APP/Contents/MacOS/TicketsCourses" --verifier
+# Certificats HTTPS introuvables, comme sur un Mac où Python n'est pas installé : l'app doit utiliser les siens.
+SSL_CERT_FILE=/inexistant SSL_CERT_DIR=/inexistant "$APP/Contents/MacOS/TicketsCourses" --verifier
 
 STAGE="dist/dmg"
 rm -rf "$STAGE" "$DMG" && mkdir -p "$STAGE"

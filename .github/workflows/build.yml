@@ -50,6 +50,7 @@ jobs:
   release:
     name: Release pour chaque nouvelle version
     needs: macos
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: write

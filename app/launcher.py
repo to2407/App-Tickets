@@ -13,11 +13,13 @@ import argparse
 import contextlib
 import importlib.util
 import json
+import os
 import socket
 import sys
 import tempfile
 import threading
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -81,12 +83,25 @@ def verify() -> dict:
                 report["page"] = TITRE in r.read().decode("utf-8")
         finally:
             server.stop()
+    if paths.FROZEN:  # Gemini et les mises à jour passent par HTTPS : les certificats doivent être trouvés
+        try:
+            urllib.request.urlopen("https://generativelanguage.googleapis.com/", timeout=15).close()  # noqa: S310
+            report["https"] = True
+        except urllib.error.HTTPError:
+            report["https"] = True  # le serveur a répondu : la connexion sécurisée a marché
+        except urllib.error.URLError as e:
+            report["https"] = f"{e.reason}"
     report["ok"] = bool("reste_a_debiter_cents" in report["resume"]
-                        and ((report["interface"] and report["page"] and report["fenetre"]) or not paths.FROZEN))
+                        and ((report["interface"] and report["page"] and report["fenetre"] and report["https"] is True)
+                             or not paths.FROZEN))
     return report
 
 
 def main(argv: list[str] | None = None) -> int:
+    if paths.FROZEN:  # l'OpenSSL embarqué cherche les certificats HTTPS dans un dossier absent du Mac : on livre les nôtres
+        import certifi
+
+        os.environ["SSL_CERT_FILE"] = certifi.where()
     parser = argparse.ArgumentParser(prog="tickets-courses", description=TITRE)
     parser.add_argument("--navigateur", action="store_true", help="ouvrir l'interface dans le navigateur")
     parser.add_argument("--verifier", action="store_true", help="vérifier le serveur et l'interface, sans fenêtre")
