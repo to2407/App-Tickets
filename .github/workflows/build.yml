@@ -21,10 +21,16 @@ jobs:
       - run: pip install -e ".[dev]" && python -m pytest -q
 
   macos:
-    name: macOS (Apple Silicon)
+    name: macOS (${{ matrix.nom }})
     needs: tests
     if: github.ref == 'refs/heads/main'
-    runs-on: macos-latest
+    strategy:
+      matrix:
+        include:
+          # Le nom du .dmg Apple Silicon ne change pas : les versions déjà installées le cherchent (app/mise_a_jour.py).
+          - { nom: Apple Silicon, runner: macos-latest, dmg: Tickets-de-courses-macOS.dmg }
+          - { nom: Intel, runner: macos-15-intel, dmg: Tickets-de-courses-macOS-Intel.dmg }
+    runs-on: ${{ matrix.runner }}
     env: { PYTHONUTF8: "1" }
     steps:
       - uses: actions/checkout@v4
@@ -34,18 +40,27 @@ jobs:
         with: { version: 10 }
       - uses: actions/setup-node@v4
         with: { node-version: "22", cache: pnpm, cache-dependency-path: frontend/pnpm-lock.yaml }
-      - run: bash packaging/build_macos.sh
+      - run: bash packaging/build_macos.sh "${{ matrix.dmg }}"
       - uses: actions/upload-artifact@v4
         with:
-          name: Tickets-de-courses-macOS
-          path: dist/Tickets-de-courses-macOS.dmg
+          name: ${{ matrix.dmg }}
+          path: dist/${{ matrix.dmg }}
           retention-days: 30
-      - name: Release pour chaque nouvelle version
-        env: { GH_TOKEN: "${{ github.token }}" }
+
+  release:
+    name: Release pour chaque nouvelle version
+    needs: macos
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: dist, merge-multiple: true }
+      - env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           VERSION=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' app/__init__.py)
           gh release view "v$VERSION" >/dev/null 2>&1 && { echo "v$VERSION existe déjà."; exit 0; }
-          gh release create "v$VERSION" dist/Tickets-de-courses-macOS.dmg --title "Tickets de courses $VERSION" \
-            --notes "Ouvrir le .dmg, glisser « Tickets de courses » dans Applications. Premier lancement : clic droit › Ouvrir (application non signée par Apple)."
-    permissions:
-      contents: write
+          gh release create "v$VERSION" dist/Tickets-de-courses-macOS.dmg dist/Tickets-de-courses-macOS-Intel.dmg \
+            --title "Tickets de courses $VERSION" \
+            --notes "Mac Apple Silicon (M1, M2…) : Tickets-de-courses-macOS.dmg. Mac Intel : Tickets-de-courses-macOS-Intel.dmg (menu Pomme › À propos de ce Mac : « Puce » = Apple Silicon, « Processeur » = Intel). Ouvrir le .dmg, glisser « Tickets de courses » dans Applications. Premier lancement : clic droit › Ouvrir (application non signée par Apple)."

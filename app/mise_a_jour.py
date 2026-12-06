@@ -11,6 +11,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import platform
 import shlex
 import shutil
 import subprocess
@@ -23,7 +24,8 @@ from collections.abc import Callable, Iterable
 from pathlib import Path
 
 DEPOT = "to2407/App-Tickets"
-FICHIER_MAC = "Tickets-de-courses-macOS.dmg"  # nom donné par packaging/build_macos.sh
+# Noms donnés par .github/workflows/build.yml : une version par type de processeur (Intel ou Apple Silicon).
+FICHIER_MAC = "Tickets-de-courses-macOS-Intel.dmg" if platform.machine() == "x86_64" else "Tickets-de-courses-macOS.dmg"
 DELAI_S = 15
 
 

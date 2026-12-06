@@ -1,5 +1,7 @@
 """Mise à jour à la demande : les Releases GitHub sont simulées (frontière du système)."""
 
+import importlib
+import platform
 import urllib.error
 
 import pytest
@@ -94,3 +96,16 @@ def test_la_sauvegarde_est_faite_avant_l_installation(client, ticket, tmp_path, 
 
     assert r.status_code == 400 and "application installée" in r.json()["detail"]  # tests : pas d'application installée
     assert len(list((tmp_path / "sauvegardes").glob("avant-mise-a-jour-*.zip"))) == 1
+
+
+@pytest.mark.parametrize(("machine", "attendu"), [("x86_64", "Tickets-de-courses-macOS-Intel.dmg"),
+                                                   ("arm64", "Tickets-de-courses-macOS.dmg")])
+def test_mac_intel_recoit_la_version_intel(monkeypatch, machine, attendu):
+    monkeypatch.setattr(platform, "machine", lambda: machine)
+    try:
+        module = importlib.reload(mise_a_jour)
+        rel = release("v0.2.0", fichiers=("Tickets-de-courses-macOS.dmg", "Tickets-de-courses-macOS-Intel.dmg"))
+        assert module.verifier("0.1.0", lire=lambda url: rel)["fichier"]["nom"] == attendu
+    finally:
+        monkeypatch.undo()
+        importlib.reload(mise_a_jour)
