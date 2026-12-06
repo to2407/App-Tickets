@@ -4,6 +4,7 @@ from __future__ import annotations
 
 JOUR = "COALESCE(date, date(cree_le))"
 MONTANT = "(CASE WHEN credit THEN -montant_cents ELSE montant_cents END)"  # un remboursement retranche
+DEPENSE = "NOT (credit AND auto)"  # un crédit automatique (salaire…) est un revenu, pas un remboursement
 
 
 def mois_decale(mois: str, n: int) -> str:
@@ -31,16 +32,16 @@ def en_attente(c) -> int:
 def calculer(c, mois: str) -> dict:
     def total(m: str) -> tuple[int, int]:
         return tuple(c.execute(f"SELECT COALESCE(SUM({MONTANT}), 0), COUNT(*) - COALESCE(SUM(credit), 0) FROM tickets "  # noqa: S608
-                               f"WHERE substr({JOUR}, 1, 7) = ?", (m,)).fetchone())
+                               f"WHERE {DEPENSE} AND substr({JOUR}, 1, 7) = ?", (m,)).fetchone())
 
     total_cents, nombre = total(mois)
     debut = mois_decale(mois, -11)
     par_mois = dict(c.execute(f"SELECT substr({JOUR}, 1, 7) AS m, SUM({MONTANT}) FROM tickets "  # noqa: S608
-                              "WHERE m BETWEEN ? AND ? GROUP BY m", (debut, mois)).fetchall())
+                              f"WHERE {DEPENSE} AND m BETWEEN ? AND ? GROUP BY m", (debut, mois)).fetchall())
     categories = c.execute(f"SELECT categorie, SUM({MONTANT}) AS t FROM tickets "  # noqa: S608
-                           f"WHERE substr({JOUR}, 1, 7) = ? GROUP BY categorie HAVING t > 0 ORDER BY t DESC", (mois,)).fetchall()  # que des remboursements : pas de barre
+                           f"WHERE {DEPENSE} AND substr({JOUR}, 1, 7) = ? GROUP BY categorie HAVING t > 0 ORDER BY t DESC", (mois,)).fetchall()  # que des remboursements : pas de barre
     magasins = c.execute(f"SELECT MIN(trim(magasin)), SUM({MONTANT}) AS t, COUNT(*) - SUM(credit) FROM tickets "  # noqa: S608
-                         f"WHERE substr({JOUR}, 1, 7) = ? AND trim(magasin) != '' "
+                         f"WHERE {DEPENSE} AND substr({JOUR}, 1, 7) = ? AND trim(magasin) != '' "
                          "GROUP BY lower(trim(magasin)) HAVING t > 0 ORDER BY t DESC LIMIT 5", (mois,)).fetchall()
     soldes = c.execute("SELECT montant_cents, saisi_le, solde_reel_cents FROM soldes ORDER BY id").fetchall()
     attente = en_attente(c)

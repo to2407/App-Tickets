@@ -8,6 +8,7 @@ import os
 import tempfile
 import threading
 import uuid
+from collections.abc import Callable
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -15,11 +16,11 @@ import segno
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, StringConstraints
+from pydantic import BaseModel, Field, StringConstraints
 from starlette.background import BackgroundTask
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app import __version__, gemini, indicateurs, mise_a_jour, paths, sauvegarde
+from app import __version__, gemini, indicateurs, mise_a_jour, paths, recurrentes, sauvegarde
 from app.categories import AUTRE, COULEURS
 from app.db import Db
 from app.lecture import MIMES, Lecture
@@ -58,6 +59,14 @@ class CategorieIn(BaseModel):
     couleur: Literal[COULEURS] | None = None
 
 
+class RecurrenteIn(BaseModel):
+    nom: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+    montant_cents: int = Field(gt=0)
+    categorie: str = AUTRE
+    credit: bool = False
+    jour: int = Field(ge=1, le=31)
+
+
 class SoldeIn(BaseModel):
     montant_cents: int
 
@@ -68,12 +77,14 @@ class InstallationIn(BaseModel):
 
 def ticket_dict(row) -> dict:
     d = dict(row)
-    d["especes"], d["debite"], d["credit"] = bool(d["especes"]), bool(d["debite"]), bool(d["credit"])
+    for k in ("especes", "debite", "credit", "auto"):
+        d[k] = bool(d[k])
     d["photo_url"] = f"/photos/{d['photo']}" if d["photo"] else None
     return d
 
 
-def create_app(data_dir: Path, appeler_gemini=gemini.appeler, frontend: Path | None = None) -> FastAPI:
+def create_app(data_dir: Path, appeler_gemini=gemini.appeler, frontend: Path | None = None,
+               aujourdhui: Callable[[], dt.date] = dt.date.today) -> FastAPI:
     data_dir = Path(data_dir)
     photos = data_dir / "photos"
     photos.mkdir(parents=True, exist_ok=True)
@@ -200,6 +211,7 @@ def create_app(data_dir: Path, appeler_gemini=gemini.appeler, frontend: Path | N
                 raise HTTPException(409, f"La rubrique « {r.nom} » existe déjà.")
             c.execute("UPDATE categories SET nom = ?, couleur = COALESCE(?, couleur) WHERE nom = ?", (r.nom, r.couleur, nom))
             c.execute("UPDATE tickets SET categorie = ? WHERE categorie = ?", (r.nom, nom))
+            c.execute("UPDATE recurrentes SET categorie = ? WHERE categorie = ?", (r.nom, nom))
         return lister_categories()
 
     @app.delete("/api/categories/{nom:path}")
@@ -209,8 +221,57 @@ def create_app(data_dir: Path, appeler_gemini=gemini.appeler, frontend: Path | N
             if nom == AUTRE:
                 raise HTTPException(400, "La rubrique « Autre » ne se supprime pas.")
             c.execute("UPDATE tickets SET categorie = ? WHERE categorie = ?", (AUTRE, nom))
+            c.execute("UPDATE recurrentes SET categorie = ? WHERE categorie = ?", (AUTRE, nom))
             c.execute("DELETE FROM categories WHERE nom = ?", (nom,))
         return lister_categories()
+
+    def recurrente_dict(row) -> dict:
+        return {**dict(row), "credit": bool(row["credit"])}
+
+    def get_recurrente(c, rid: int) -> dict:
+        row = c.execute("SELECT * FROM recurrentes WHERE id = ?", (rid,)).fetchone()
+        if row is None:
+            raise HTTPException(404, "Ligne automatique introuvable")
+        return recurrente_dict(row)
+
+    @app.get("/api/recurrentes")
+    def lister_recurrentes():
+        with db.tx() as c:
+            recurrentes.generer(c, aujourdhui())
+            return [recurrente_dict(r) for r in c.execute("SELECT * FROM recurrentes ORDER BY jour, id")]
+
+    @app.post("/api/recurrentes")
+    def ajouter_recurrente(r: RecurrenteIn):
+        auj = aujourdhui()
+        with db.tx() as c:
+            categorie = verifier_categorie(c, r.categorie)
+            cur = c.execute("INSERT INTO recurrentes (nom, montant_cents, categorie, credit, jour, prochaine) "
+                            "VALUES (?, ?, ?, ?, ?, ?)", (r.nom, r.montant_cents, categorie, r.credit, r.jour,
+                                                          recurrentes.a_partir_de(auj, r.jour, auj).isoformat()))
+            recurrentes.generer(c, auj)  # le jour choisi est aujourd'hui : la ligne arrive tout de suite
+            return get_recurrente(c, cur.lastrowid)
+
+    @app.put("/api/recurrentes/{rid}")
+    def modifier_recurrente(rid: int, r: RecurrenteIn):
+        auj = aujourdhui()
+        with db.tx() as c:
+            recurrentes.generer(c, auj)  # mois manqués rattrapés avant de recalculer l'échéance
+            avant = get_recurrente(c, rid)
+            categorie = verifier_categorie(c, r.categorie)
+            # Même mois que l'échéance prévue : une ligne déjà ajoutée ce mois-ci n'est pas refaite.
+            prochaine = recurrentes.a_partir_de(dt.date.fromisoformat(avant["prochaine"]), r.jour, auj)
+            c.execute("UPDATE recurrentes SET nom = ?, montant_cents = ?, categorie = ?, credit = ?, jour = ?, "
+                      "prochaine = ? WHERE id = ?", (r.nom, r.montant_cents, categorie, r.credit, r.jour,
+                                                     prochaine.isoformat(), rid))
+            recurrentes.generer(c, auj)
+            return get_recurrente(c, rid)
+
+    @app.delete("/api/recurrentes/{rid}")
+    def supprimer_recurrente(rid: int):
+        with db.tx() as c:
+            r = get_recurrente(c, rid)
+            c.execute("DELETE FROM recurrentes WHERE id = ?", (rid,))  # les lignes déjà ajoutées restent
+        return r
 
     @app.get("/api/reglages")
     def voir_reglages():
@@ -256,6 +317,7 @@ def create_app(data_dir: Path, appeler_gemini=gemini.appeler, frontend: Path | N
         if au:
             where.append("date <= ?"); args.append(au.isoformat())
         with db.tx() as c:
+            recurrentes.generer(c, aujourdhui())
             rows = c.execute(f"SELECT * FROM tickets WHERE {' AND '.join(where)} "  # noqa: S608
                              "ORDER BY date IS NULL DESC, date DESC, id DESC", args).fetchall()
         return [ticket_dict(r) for r in rows]
@@ -281,6 +343,7 @@ def create_app(data_dir: Path, appeler_gemini=gemini.appeler, frontend: Path | N
     @app.get("/api/resume")
     def resume():
         with db.tx() as c:
+            recurrentes.generer(c, aujourdhui())
             solde = c.execute("SELECT montant_cents, saisi_le FROM soldes ORDER BY id DESC LIMIT 1").fetchone()
             reste, recevoir = indicateurs.reste_a_debiter(c), indicateurs.a_recevoir(c)
         banque = solde["montant_cents"] if solde else None
@@ -317,6 +380,7 @@ def create_app(data_dir: Path, appeler_gemini=gemini.appeler, frontend: Path | N
     def voir_indicateurs(mois: str = Query(default_factory=lambda: dt.date.today().strftime("%Y-%m"),
                                            pattern=r"^\d{4}-(0[1-9]|1[0-2])$")):
         with db.tx() as c:
+            recurrentes.generer(c, aujourdhui())
             return indicateurs.calculer(c, mois)
 
     @app.get("/api/mise-a-jour")

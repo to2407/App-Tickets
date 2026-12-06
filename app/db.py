@@ -17,7 +17,8 @@ CREATE TABLE IF NOT EXISTS tickets (
     categorie TEXT NOT NULL DEFAULT 'Autre',
     especes INTEGER NOT NULL DEFAULT 0,
     debite INTEGER NOT NULL DEFAULT 0,         -- pour un crédit : « Crédité »
-    credit INTEGER NOT NULL DEFAULT 0,         -- remboursement saisi à la main (de l'argent qui rentre)
+    credit INTEGER NOT NULL DEFAULT 0,         -- de l'argent qui rentre (remboursement, salaire…)
+    auto INTEGER NOT NULL DEFAULT 0,           -- ajouté par une ligne automatique
     photo TEXT,
     statut TEXT NOT NULL DEFAULT 'ok',      -- lecture | a_verifier | ok
     note TEXT,                              -- message de lecture (erreur Gemini, clé absente…)
@@ -33,6 +34,15 @@ CREATE TABLE IF NOT EXISTS categories (     -- rubriques, dans l'ordre de créat
     nom TEXT PRIMARY KEY COLLATE NOCASE,
     couleur TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS recurrentes (    -- lignes automatiques, ajoutées chaque mois le jour choisi
+    id INTEGER PRIMARY KEY,
+    nom TEXT NOT NULL,
+    montant_cents INTEGER NOT NULL,
+    categorie TEXT NOT NULL,
+    credit INTEGER NOT NULL DEFAULT 0,
+    jour INTEGER NOT NULL,                  -- 1 à 31 ; le dernier jour des mois plus courts
+    prochaine TEXT NOT NULL                 -- date de la prochaine ligne à ajouter
+);
 """
 
 
@@ -45,8 +55,9 @@ class Db:
         """Tables manquantes et rubriques de départ (base neuve ou sauvegarde d'avant les rubriques)."""
         with self.tx() as c:
             c.executescript(SCHEMA)
-            if "credit" not in {r[1] for r in c.execute("PRAGMA table_info(tickets)")}:  # base d'avant les crédits
-                c.execute("ALTER TABLE tickets ADD COLUMN credit INTEGER NOT NULL DEFAULT 0")
+            colonnes = {r[1] for r in c.execute("PRAGMA table_info(tickets)")}
+            for col in sorted({"credit", "auto"} - colonnes):  # base d'avant les crédits ou les lignes automatiques
+                c.execute(f"ALTER TABLE tickets ADD COLUMN {col} INTEGER NOT NULL DEFAULT 0")
             if not c.execute("SELECT 1 FROM categories LIMIT 1").fetchone():
                 c.executemany("INSERT INTO categories (nom, couleur) VALUES (?, ?)", PAR_DEFAUT)
 

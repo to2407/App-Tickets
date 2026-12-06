@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { couleurCategorie, euros, nomMois, useCharge } from './api.js'
+import { aujourdhuiIso, couleurCategorie, euros, nomMois, useCharge } from './api.js'
 import Icone from './icones.jsx'
 
-const moisCourant = () => new Date().toISOString().slice(0, 7)
+const moisCourant = () => aujourdhuiIso().slice(0, 7)
 const decaler = (mois, n) => {
   const [a, m] = mois.split('-').map(Number)
   const d = new Date(a, m - 1 + n, 15)

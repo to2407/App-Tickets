@@ -53,6 +53,7 @@ export default function Ticket({ ticket, categories, ouvrir, onChange, onRetire,
         <span className="ticket-date">
           {lecture ? 'Gemini lit la photo' : dateCourte(ticket.date)}
           {ticket.credit && <span className="badge credit">Crédit</span>}
+          {ticket.auto && <span className="badge auto" title="Ajoutée par une ligne automatique (Réglages)">Auto</span>}
           {ticket.statut === 'a_verifier' && <span className="badge">À vérifier</span>}
         </span>
       </div>

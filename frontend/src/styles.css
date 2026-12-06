@@ -183,6 +183,7 @@ input[type="checkbox"]:disabled { opacity: 0.4; cursor: not-allowed; }
 @keyframes barrer { to { transform: rotate(-4deg) scaleX(1); } }
 .badge { font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 99px; background: #e7ebf6; color: #2c3e73; white-space: nowrap; }
 .badge.credit { background: #e5f2e8; color: var(--succes); }
+.badge.auto { background: #e6ebe7; color: var(--ardoise); }
 .ticket.est-debite .montant { color: var(--encre-2); }
 
 .edition { grid-column: 1 / -1; border-top: 1px solid var(--filet); padding-top: 14px; margin-top: 2px; display: flex; flex-direction: column; gap: 14px; }
@@ -235,6 +236,15 @@ input.rubrique-nom:focus-visible { background: var(--carte); }
 .teinte:hover { transform: scale(1.12); }
 .teinte[aria-expanded="true"], .teinte[aria-checked="true"] { box-shadow: 0 0 0 2px var(--ardoise); }
 .palette { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 10px; padding: 4px 0 2px; }
+.recurrente {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(96px, auto) 36px 36px; align-items: center; gap: 4px 12px;
+  padding: 10px 0; border-bottom: 1px solid var(--filet);
+}
+.recurrente-qui { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.recurrente .bouton-icone[aria-pressed="true"] { background: #e6ebe7; color: var(--ardoise); }
+.recurrente-form { display: flex; flex-direction: column; gap: 12px; }
+.recurrente-form h3 { margin: 6px 0 0; font-size: 15px; }
+.recurrente-form .champs { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1.4fr) minmax(88px, 0.8fr) minmax(0, 1.2fr) minmax(88px, 0.6fr); }
 .bloc form.actions input { flex: 1 1 220px; }
 .bloc form.actions .bouton { align-self: auto; }
 

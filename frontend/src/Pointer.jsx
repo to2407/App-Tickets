@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api, euros, lireEuros, useCharge } from './api.js'
+import { api, aujourdhuiIso, euros, lireEuros, useCharge } from './api.js'
 import Icone from './icones.jsx'
 import Ticket from './Ticket.jsx'
 
@@ -35,7 +35,7 @@ export default function Pointer({ resume, rechargerResume, categories }) {
   // Saisie à la main (ticket sans photo, ou crédit) : la ligne s'ouvre directement pour être remplie.
   async function saisir(credit) {
     try {
-      const t = await api('/api/tickets', { methode: 'POST', json: { date: new Date().toISOString().slice(0, 10), credit } })
+      const t = await api('/api/tickets', { methode: 'POST', json: { date: aujourdhuiIso(), credit } })
       setNouveau(t.id)
     } catch (e) { setErreur(e.message) }
     toutRecharger()
@@ -50,6 +50,11 @@ export default function Pointer({ resume, rechargerResume, categories }) {
   }
 
   const total = tickets?.length ?? 0
+  const credits = tickets?.filter((t) => t.credit).length ?? 0
+  const s = (n) => (n > 1 ? 's' : '')
+  const debits = total - credits
+  const restants = [debits && `${debits} ticket${s(debits)} pas encore débité${s(debits)}`,
+    credits && `${credits} crédit${s(credits)} pas encore crédité${s(credits)}`].filter(Boolean).join(' et ')
   return (
     <section className="ecran">
       <header className="entete">
@@ -82,7 +87,7 @@ export default function Pointer({ resume, rechargerResume, categories }) {
         </div>
       ) : (
         <>
-          <p className="consigne">{total} ticket{total > 1 ? 's' : ''} pas encore débité{total > 1 ? 's' : ''}. Cochez « Débité » quand la dépense apparaît sur votre compte (Espace pour cocher, flèches pour passer au suivant).</p>
+          <p className="consigne">{restants}. Cochez « Débité » ou « Crédité » quand la ligne apparaît sur votre compte (Espace pour cocher, flèches pour passer à la suivante).</p>
           <ul className="tickets" ref={liste}>
             {tickets.map((t) => <Ticket key={t.id} ticket={t} categories={categories} ouvrir={t.id === nouveau} onChange={toutRecharger} onRetire={retirer} onErreur={setErreur} />)}
           </ul>
@@ -139,11 +144,11 @@ function Telephone({ onErreur, onRafraichir }) {
         <h2>Envoyer depuis le téléphone</h2>
         {lien && <div className="qr" dangerouslySetInnerHTML={{ __html: lien.qr_svg }} />}
         <ol>
-          <li>Le téléphone doit être sur le <strong>même Wi-Fi</strong> que ce Mac.</li>
+          <li>Le téléphone doit être sur le <strong>même Wi-Fi</strong> que cet ordinateur.</li>
           <li>Visez ce code avec l'appareil photo du téléphone, puis ouvrez le lien.</li>
           <li>Prenez vos tickets en photo : ils arrivent ici tout seuls.</li>
         </ol>
-        <p className="petit">Le lien ne marche que tant que l'application est ouverte sur ce Mac.</p>
+        <p className="petit">Le lien ne marche que tant que l'application est ouverte sur cet ordinateur.</p>
         <button type="button" className="bouton principal" onClick={() => dialogue.current.close()}>J'ai fini</button>
       </dialog>
     </>

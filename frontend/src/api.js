@@ -53,6 +53,12 @@ export function lireEuros(texte) {
   return Math.round(parseFloat(propre) * 100)
 }
 
+/** Date du jour à l'heure de l'ordinateur, « 2026-12-06 » (toISOString donne la date UTC : la veille après minuit en France). */
+export function aujourdhuiIso() {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
 const dateFmt = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
 export const dateCourte = (iso) => (iso ? dateFmt.format(new Date(`${iso}T12:00:00`)) : 'Date à compléter')
 const moisFmt = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric' })

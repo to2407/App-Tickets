@@ -9,7 +9,7 @@ export default function Historique({ rechargerResume, categories }) {
   const [erreur, setErreur] = useState(null)
   const changer = (champ) => (e) => setFiltres((f) => ({ ...f, [champ]: e.target.value }))
   const filtre = Object.values(filtres).some(Boolean)
-  const total = tickets?.reduce((s, t) => s + t.montant_cents, 0) ?? 0
+  const total = tickets?.reduce((s, t) => s + (t.credit ? -t.montant_cents : t.montant_cents), 0) ?? 0 // un crédit retranche
 
   return (
     <section className="ecran">
@@ -40,7 +40,7 @@ export default function Historique({ rechargerResume, categories }) {
         </div>
       ) : (
         <>
-          <p className="consigne">{tickets.length} ticket{tickets.length > 1 ? 's' : ''} · {euros(total)}</p>
+          <p className="consigne">{tickets.length} ligne{tickets.length > 1 ? 's' : ''} · {total < 0 ? `+ ${euros(-total)} (plus de crédits que de dépenses)` : euros(total)}</p>
           <ul className="tickets">
             {tickets.map((t) => <Ticket key={t.id} ticket={t} categories={categories} onErreur={setErreur} onChange={() => { recharger(); rechargerResume() }} />)}
           </ul>
