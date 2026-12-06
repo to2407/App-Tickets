@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<!--
+  Source du guide PDF « Tickets de courses ». Pour régénérer le PDF (depuis la racine du projet) :
+    "C:\Program Files\Google\Chrome\Application\chrome.exe" --headless --no-pdf-header-footer
+      --print-to-pdf="docs\Guide-installation-Tickets-de-courses.pdf" "docs\guide\guide.html"
+  Captures : docs/guide/captures/ (données fictives servies par docs/guide/serveur_demo.py).
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Tickets de courses · Guide d'installation et de prise en main</title>
+<style>
+@font-face { font-family: "Kalam"; font-weight: 700; src: url("../../frontend/src/fonts/kalam-700-latin.woff2") format("woff2"); }
+:root {
+  --ardoise: #24302a; --ardoise-2: #2f3d36; --craie: #f1f0e8; --craie-douce: #c9cec6; --jaune: #f2c94c;
+  --fond: #f3f4f0; --filet: #e1e4dd; --encre: #1d2420; --encre-2: #56615a; --repere: #c2541e; --bleu-mac: #0a64d8;
+  --craie-police: "Kalam", cursive;
+}
+@page { size: A4; margin: 15mm 16mm 16mm; @bottom-center { content: counter(page); font: 9pt Arial, sans-serif; color: #56615a; } }
+@page couverture { margin: 0; @bottom-center { content: none; } }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 11.5pt/1.5 "Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif; color: var(--encre); }
+h1, h2, h3, p, ol, ul { margin: 0; }
+strong { font-weight: 650; }
+.btn { display: inline-block; padding: 0 6px; border: 1px solid #b9c0b8; border-radius: 5px; background: #fff; font-weight: 600; white-space: nowrap; font-size: 0.95em; }
+.chemin { font-weight: 600; white-space: nowrap; }
+code, .url { font-family: Consolas, "SF Mono", monospace; font-size: 0.92em; background: #eef0ea; padding: 1px 5px; border-radius: 4px; white-space: nowrap; }
+
+/* ---------- Couverture ---------- */
+.couverture { page: couverture; height: 297mm; background: var(--ardoise); color: var(--craie); display: flex; flex-direction: column; justify-content: center; padding: 0 24mm; position: relative; }
+.couverture img { width: 46mm; height: 46mm; border-radius: 10mm; box-shadow: 0 6mm 14mm rgb(0 0 0 / 35%); }
+.couverture h1 { font: 700 44pt/1.05 var(--craie-police); margin-top: 14mm; }
+.couverture .sous-titre { font-size: 17pt; color: var(--craie-douce); margin-top: 5mm; }
+.couverture .pour { margin-top: 16mm; font-size: 12pt; color: var(--craie-douce); border-top: 1px solid rgb(241 240 232 / 20%); padding-top: 6mm; max-width: 120mm; }
+.couverture .solde { position: absolute; right: 24mm; bottom: 26mm; text-align: right; }
+.couverture .solde span { display: block; font-size: 10pt; color: var(--craie-douce); }
+.couverture .solde b { font: 700 30pt var(--craie-police); color: var(--jaune); }
+
+/* ---------- Pages ---------- */
+section { break-before: page; }
+.section-titre { display: flex; align-items: center; gap: 6mm; padding-bottom: 4mm; border-bottom: 2px solid var(--ardoise); margin-bottom: 6mm; }
+.numero { flex: none; width: 17mm; height: 17mm; border-radius: 4mm; background: var(--ardoise); color: var(--jaune); font: 700 26pt/17mm var(--craie-police); text-align: center; }
+.section-titre h2 { font-size: 21pt; letter-spacing: -0.01em; line-height: 1.15; }
+.section-titre p { color: var(--encre-2); font-size: 11pt; margin-top: 1mm; }
+.intro { margin-bottom: 6mm; font-size: 12pt; }
+.pas { display: grid; grid-template-columns: 11mm 1fr; gap: 0 3mm; margin-bottom: 7mm; break-inside: avoid; }
+.pas > .n { width: 9mm; height: 9mm; border-radius: 50%; border: 2px solid var(--ardoise); font-weight: 700; font-size: 11pt; text-align: center; line-height: 8.2mm; }
+.pas h3 { font-size: 13pt; margin: 0.8mm 0 1.5mm; }
+.pas p + p, .pas p + ul, .pas ul + p, .pas p + ol { margin-top: 2mm; }
+.pas ul, .pas ol { padding-left: 5mm; }
+.pas li + li { margin-top: 1mm; }
+.pas figure { grid-column: 1 / -1; margin: 4mm 0 0; }
+.saut { break-before: page; }
+
+figure { margin: 0; break-inside: avoid; }
+.cadre { position: relative; border-radius: 3mm; overflow: hidden; border: 1px solid #c8cec5; box-shadow: 0 1.5mm 4mm rgb(36 48 42 / 14%); line-height: 0; }
+.cadre img { width: 100%; display: block; }
+figcaption { display: flex; gap: 3mm; align-items: baseline; margin-top: 2.2mm; font-size: 9.5pt; color: var(--encre-2); line-height: 1.4; }
+.etiquette { flex: none; font-size: 8.5pt; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.6mm 2mm; border-radius: 1.5mm; }
+.etiquette.capture { background: #dfeadf; color: #1f6b3a; }
+.etiquette.illustration { background: #f6e3d6; color: #9a4a1f; }
+.etroit { width: 62%; margin-left: auto; margin-right: auto; }
+.mi { width: 48%; }
+.cote { display: flex; gap: 6mm; align-items: flex-start; }
+.cote > * { flex: 1; }
+
+/* Repères numérotés posés sur les captures (positions en % de l'image) */
+.rep { position: absolute; border: 2.5px solid var(--repere); border-radius: 2mm; box-shadow: 0 0 0 2px rgb(255 255 255 / 70%); }
+.rep b { position: absolute; top: -3.4mm; left: -3.4mm; width: 6.4mm; height: 6.4mm; border-radius: 50%; background: var(--repere); color: #fff; font: 700 9.5pt/6.4mm Arial, sans-serif; text-align: center; box-shadow: 0 0 0 1.5px #fff; }
+.rep.droite b { left: auto; right: -3.4mm; }
+.rep.apres b { left: auto; right: -8.5mm; top: 50%; transform: translateY(-50%); }
+.legende-reps { font-size: 10.5pt; margin-top: 2.5mm; display: flex; flex-wrap: wrap; gap: 1mm 6mm; }
+.legende-reps span b { display: inline-block; width: 5mm; height: 5mm; border-radius: 50%; background: var(--repere); color: #fff; font: 700 8pt/5mm Arial; text-align: center; margin-right: 1.5mm; vertical-align: 0.3mm; }
+
+.encadre { border-radius: 3mm; padding: 4mm 5mm; margin: 2mm 0 6mm; break-inside: avoid; font-size: 11pt; }
+.encadre.info { background: #eef2ee; border-left: 4px solid var(--ardoise); }
+.encadre.attention { background: #fdf3e3; border-left: 4px solid #d9a21b; }
+.encadre h4 { margin: 0 0 1mm; font-size: 11.5pt; }
+
+/* ---------- Illustrations façon macOS (dessinées, pas des captures) ---------- */
+.mac { font-family: -apple-system, "Segoe UI", "Helvetica Neue", Arial, sans-serif; line-height: 1.35; background: #fff; border-radius: 3mm; border: 1px solid #c9ccd1; box-shadow: 0 2mm 6mm rgb(0 0 0 / 16%); overflow: hidden; }
+.mac .barre { height: 9mm; background: #ececec; border-bottom: 1px solid #d4d4d4; display: flex; align-items: center; padding: 0 3.5mm; gap: 1.6mm; font-size: 9.5pt; font-weight: 600; color: #444; }
+.mac .barre i { width: 3.2mm; height: 3.2mm; border-radius: 50%; display: inline-block; }
+.mac .barre i:nth-child(1) { background: #ff5f57; } .mac .barre i:nth-child(2) { background: #febc2e; } .mac .barre i:nth-child(3) { background: #28c840; }
+.mac .barre span { flex: 1; text-align: center; margin-right: 12mm; }
+.dmg { display: flex; align-items: center; justify-content: space-around; padding: 9mm 8mm 8mm; background: #f7f7f7; }
+.icone-app { text-align: center; font-size: 9.5pt; width: 30mm; }
+.icone-app img { width: 22mm; height: 22mm; display: block; margin: 0 auto 2mm; }
+.dossier { width: 24mm; height: 18mm; margin: 2mm auto 3.5mm; background: #5fb2f3; border-radius: 1.6mm; position: relative; }
+.dossier::before { content: ""; position: absolute; top: -2.4mm; left: 0; width: 10mm; height: 4mm; background: #4aa3ea; border-radius: 1.4mm 1.4mm 0 0; }
+.dossier::after { content: "A"; position: absolute; inset: 0; color: rgb(255 255 255 / 90%); font: 700 13pt/18mm Georgia, serif; text-align: center; }
+.dossier.simple::after { content: ""; }
+.fleche { flex: 1; margin: 0 4mm 8mm; height: 0; border-top: 3px dashed var(--repere); position: relative; }
+.fleche::after { content: ""; position: absolute; right: -2mm; top: -3.6mm; border: 2.1mm solid transparent; border-left: 3.2mm solid var(--repere); }
+.fleche span { position: absolute; top: -8mm; left: 0; right: 0; text-align: center; font-size: 9.5pt; color: #9a4a1f; font-weight: 600; }
+
+.finder { display: grid; grid-template-columns: 38mm 1fr; min-height: 52mm; font-size: 9.5pt; }
+.finder .cote-g { background: #eef0f3; padding: 3mm 3mm; color: #555; }
+.finder .cote-g div { padding: 0.8mm 2mm; border-radius: 1.2mm; }
+.finder .cote-g .actif { background: #d5d9df; color: #111; }
+.finder .cote-g small { display: block; font-size: 8pt; color: #5c5c5c; font-weight: 600; margin: 2mm 0 0.5mm 2mm; }
+.finder .liste { padding: 3mm 0; position: relative; }
+.finder .ligne { display: flex; align-items: center; gap: 2.5mm; padding: 1mm 4mm; }
+.finder .ligne.choisi { background: var(--bleu-mac); color: #fff; }
+.finder .ligne img, .finder .ligne .mini { width: 5.5mm; height: 5.5mm; border-radius: 1.2mm; }
+.mini { display: inline-block; background: #c9d6e6; }
+.mini.dos { background: #5fb2f3; }
+.mini.fic { background: #fff; border: 1px solid #bbb; }
+.menu { position: absolute; left: 44mm; top: 12mm; width: 56mm; background: rgb(246 246 246 / 98%); border: 1px solid #c4c4c4; border-radius: 2mm; box-shadow: 0 2mm 6mm rgb(0 0 0 / 22%); padding: 1.2mm; font-size: 9.5pt; }
+.menu div { padding: 0.9mm 3mm; border-radius: 1.2mm; }
+.menu .sel { background: var(--bleu-mac); color: #fff; font-weight: 600; }
+.menu hr { border: 0; border-top: 1px solid #d6d6d6; margin: 1mm 0; }
+
+.alerte { width: 78mm; margin: 0 auto; background: #f2f2f2; border-radius: 4mm; padding: 6mm 6mm 5mm; text-align: center; box-shadow: 0 3mm 9mm rgb(0 0 0 / 22%); border: 1px solid #cfcfcf; font-family: -apple-system, "Segoe UI", Arial, sans-serif; line-height: 1.35; }
+.alerte img { width: 14mm; height: 14mm; }
+.alerte .bouclier { width: 14mm; height: 14mm; margin: 0 auto; border-radius: 50%; background: #f5c542; color: #6b4b00; font: 700 18pt/14mm Arial; }
+.alerte .titre { font-weight: 700; color: #111; font-size: 10.5pt; margin: 3mm 0 2mm; }
+.alerte p { font-size: 9pt; color: #444; }
+.alerte .boutons { display: flex; flex-direction: column; gap: 1.8mm; margin-top: 4mm; }
+.alerte .boutons div { padding: 1.6mm; border-radius: 1.6mm; background: #e2e2e2; font-size: 9.5pt; }
+.alerte .boutons .bleu { background: var(--bleu-mac); color: #fff; }
+.alerte .boutons .entoure { outline: 2.5px solid var(--repere); outline-offset: 1.2mm; }
+
+.reglages-mac { display: grid; grid-template-columns: 50mm 1fr; font-size: 9.5pt; min-height: 70mm; }
+.reglages-mac .cote-g { background: #eef0f3; padding: 3mm; }
+.reglages-mac .cote-g div { display: flex; align-items: center; gap: 2mm; padding: 1mm 2mm; border-radius: 1.4mm; color: #333; }
+.reglages-mac .cote-g i { width: 4.5mm; height: 4.5mm; border-radius: 1.1mm; display: inline-block; background: #9aa3ad; }
+.reglages-mac .cote-g .actif { background: var(--bleu-mac); color: #fff; outline: 2.5px solid var(--repere); outline-offset: 0.8mm; }
+.reglages-mac .cote-g .actif i { background: #fff; }
+.reglages-mac .droite { padding: 4mm 5mm; }
+.reglages-mac .titre { font-weight: 700; font-size: 11pt; margin: 0 0 3mm; }
+.reglages-mac .groupe { background: #f5f5f7; border-radius: 2mm; padding: 3mm 4mm; margin-bottom: 3mm; color: #444; }
+.reglages-mac .groupe b { color: #111; }
+.reglages-mac .bloque { display: flex; flex-direction: column; align-items: flex-start; gap: 3mm; }
+.reglages-mac .ouvrir { flex: none; padding: 1.2mm 3mm; border-radius: 1.4mm; background: #fff; border: 1px solid #c4c4c4; font-weight: 600; color: #111; outline: 2.5px solid var(--repere); outline-offset: 1mm; }
+
+.navigateur .barre-url { display: flex; align-items: center; gap: 3mm; padding: 2mm 4mm; border-bottom: 1px solid #ddd; background: #fafafa; font-size: 9pt; color: #555; }
+.navigateur .barre-url span { flex: 1; background: #ececec; border-radius: 2mm; padding: 1mm 3mm; font-family: Consolas, monospace; }
+.studio { display: grid; grid-template-columns: 40mm 1fr; min-height: 58mm; font-size: 9.5pt; font-family: Arial, sans-serif; }
+.studio .cote-g { background: #f3f4f6; padding: 4mm 3mm; color: #555; }
+.studio .cote-g div { padding: 1mm 2mm; border-radius: 4mm; }
+.studio .cote-g .actif { background: #dde6f7; color: #1a3d8f; font-weight: 600; }
+.studio .droite { padding: 5mm 6mm; }
+.studio .entete-studio { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4mm; }
+.studio .titre { font-size: 13pt; margin: 0; font-weight: 500; }
+.studio .creer { padding: 1.8mm 4mm; border-radius: 5mm; background: #1a5bd6; color: #fff; font-weight: 600; outline: 2.5px solid var(--repere); outline-offset: 1.2mm; }
+.studio table { width: 100%; border-collapse: collapse; font-size: 9pt; }
+.studio th { text-align: left; color: #5c5c5c; font-weight: 600; border-bottom: 1px solid #ddd; padding: 1.5mm 1mm; }
+.studio td { padding: 2.5mm 1mm; border-bottom: 1px solid #eee; }
+.studio .copier { display: inline-block; width: 4mm; height: 4.6mm; border: 1.5px solid #555; border-radius: 0.8mm; position: relative; vertical-align: middle; margin-left: 2mm; outline: 2.5px solid var(--repere); outline-offset: 1.2mm; }
+.studio .copier::before { content: ""; position: absolute; left: -1.6mm; top: 1mm; width: 4mm; height: 4.6mm; border: 1.5px solid #555; border-radius: 0.8mm; background: #fff; }
+
+table.problemes { width: 100%; border-collapse: collapse; font-size: 10.5pt; margin-top: 2mm; }
+table.problemes th { text-align: left; background: var(--ardoise); color: var(--craie); padding: 2mm 3mm; font-weight: 600; }
+table.problemes td { padding: 2.5mm 3mm; border-bottom: 1px solid var(--filet); vertical-align: top; }
+table.problemes tr { break-inside: avoid; }
+table.problemes td:first-child { width: 38%; font-weight: 600; }
+
+.sommaire { columns: 2; column-gap: 10mm; padding: 0; list-style: none; margin: 4mm 0 8mm; }
+.sommaire li { display: flex; gap: 3mm; align-items: baseline; padding: 1mm 0; border-bottom: 1px solid var(--filet); break-inside: avoid; }
+.sommaire li b { font: 700 14pt var(--craie-police); color: var(--ardoise); width: 7mm; }
+.besoins { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5mm 6mm; margin: 3mm 0 6mm; }
+.besoins div { background: var(--fond); border-radius: 2.5mm; padding: 3mm 4mm; font-size: 10.5pt; }
+.besoins div b { display: block; font-size: 11pt; }
+</style>
+</head>
+<body>
+
+<!-- ================= Couverture ================= -->
+<div class="couverture">
+  <img src="../../packaging/icone.png" alt="Logo de l'application">
+  <h1>Tickets de courses</h1>
+  <p class="sous-titre">Guide d'installation et de prise en main</p>
+  <p class="pour">Pour Mac · application version 0.1.0<br>Toutes les étapes, une par une, avec une image pour chacune.</p>
+  <div class="solde"><span>Solde réel</span><b>540,68 €</b></div>
+</div>
+
+<!-- ================= Avant de commencer ================= -->
+<section>
+  <div class="section-titre"><div class="numero">✓</div><div><h2>Avant de commencer</h2><p>Ce qu'il vous faut, et comment lire ce guide</p></div></div>
+
+  <p class="intro">« Tickets de courses » garde vos tickets de caisse sur votre Mac et calcule votre <strong>solde réel</strong> : l'argent qui vous reste vraiment, une fois retirés les achats que la banque n'a pas encore débités.</p>
+
+  <h3 style="font-size:13pt">Il vous faut</h3>
+  <div class="besoins">
+    <div><b>Un Mac</b>avec une connexion Internet.</div>
+    <div><b>Un compte Google</b>(une adresse Gmail) pour la clé gratuite qui lit les tickets.</div>
+    <div><b>Vos tickets de caisse</b>en photo, ou un téléphone pour les photographier.</div>
+    <div><b>Une dizaine de minutes</b>pour l'installation, une seule fois.</div>
+  </div>
+
+  <h3 style="font-size:13pt">Les étapes</h3>
+  <ol class="sommaire" style="margin-bottom:6mm">
+    <li><b>1</b> Télécharger l'application</li>
+    <li><b>2</b> L'installer sur le Mac</li>
+    <li><b>3</b> Créer la clé Gemini gratuite</li>
+    <li><b>4</b> Ajouter des tickets</li>
+    <li><b>5</b> Pointer et lire le solde réel</li>
+    <li><b>6</b> Historique et Indicateurs</li>
+    <li><b>7</b> Sauvegarder et restaurer</li>
+    <li><b>8</b> Mettre l'application à jour</li>
+    <li><b>9</b> Où sont rangées vos données</li>
+    <li><b>10</b> En cas de problème</li>
+  </ol>
+
+  <h3 style="font-size:13pt">Comment lire les images</h3>
+  <div class="encadre info" style="margin-top:3mm">
+    <p style="margin-bottom:2mm"><span class="etiquette capture">Capture</span> une vraie image de l'application ou du site. Les tickets et les montants sont <strong>inventés</strong> pour l'exemple.</p>
+    <p style="margin-bottom:2mm"><span class="etiquette illustration">Illustration</span> un dessin qui ressemble à l'écran du Mac ou de Google. Sur votre Mac, les couleurs, la place des boutons et le texte exact peuvent être un peu différents selon la version de macOS.</p>
+    <p><span class="legende-reps" style="display:inline;margin:0"><span><b>1</b></span></span> Les cercles orange numérotés montrent où cliquer, dans l'ordre.</p>
+  </div>
+  <p style="font-size:10.5pt;color:var(--encre-2)">Raccourcis du clavier Mac utilisés dans ce guide : <strong>⌘ + C</strong> copier, <strong>⌘ + V</strong> coller (⌘ est la touche « cmd », à côté de la barre d'espace). « Clic droit » : cliquer avec deux doigts sur le pavé tactile, ou maintenir la touche <strong>ctrl</strong> en cliquant.</p>
+</section>
+
+<!-- ================= 1. Télécharger ================= -->
+<section>
+  <div class="section-titre"><div class="numero">1</div><div><h2>Télécharger l'application</h2><p>Le fichier d'installation se trouve sur la page « Releases » (versions) du projet</p></div></div>
+
+  <div class="pas"><div class="n">1</div><div>
+    <h3>Ouvrez la page des versions</h3>
+    <p>Ouvrez Safari. Cliquez dans la barre d'adresse tout en haut, tapez l'adresse ci-dessous, puis appuyez sur la touche <strong>Entrée</strong> :</p>
+    <p style="font-size:13pt;margin-top:2.5mm"><span class="url">github.com/to2407/App-Tickets/releases</span></p>
+  </div></div>
+
+  <div class="pas"><div class="n">2</div><div>
+    <h3>Repérez la dernière version</h3>
+    <p>La page est en anglais. La version la plus récente est tout en haut, avec l'étiquette verte <strong>« Latest »</strong> (« la plus récente »). <span style="color:var(--encre-2)">Aujourd'hui c'est la 0.1.0 ; plus tard, le numéro sera plus grand.</span></p>
+  </div></div>
+
+  <div class="pas"><div class="n">3</div><div>
+    <h3>Cliquez sur « Tickets-de-courses-macOS.dmg »</h3>
+    <p>Il est dans la partie <strong>« Assets »</strong> (fichiers), sous la version. Le téléchargement (17 Mo environ) se range dans le dossier <strong>Téléchargements</strong>. Ne cliquez pas sur « Source code » : ce n'est pas l'application.</p>
+    <p style="color:var(--encre-2);font-size:10.5pt">Si Safari demande « Voulez-vous autoriser les téléchargements sur github.com ? », cliquez sur <span class="btn">Autoriser</span>.</p>
+  </div>
+    <figure>
+      <div class="cadre">
+        <img src="captures/web-github-releases.png" alt="Page des versions sur GitHub">
+        <span class="rep droite" style="left:57.0%;top:34.6%;width:6.3%;height:4.7%"><b>1</b></span>
+        <span class="rep" style="left:29.3%;top:70.2%;width:20.8%;height:4.5%"><b>2</b></span>
+      </div>
+      <figcaption><span class="etiquette capture">Capture</span><span><b style="color:var(--repere)">1</b> l'étiquette « Latest » de la dernière version · <b style="color:var(--repere)">2</b> le fichier à télécharger.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= 2. Installer ================= -->
+<section>
+  <div class="section-titre"><div class="numero">2</div><div><h2>Installer l'application sur le Mac</h2><p>À faire une seule fois</p></div></div>
+
+  <div class="pas"><div class="n">1</div><div>
+    <h3>Ouvrez le fichier téléchargé</h3>
+    <p>Ouvrez le <strong>Finder</strong> (le visage bleu et blanc, à gauche du Dock), cliquez sur <strong>Téléchargements</strong> dans la colonne de gauche, puis double-cliquez sur <strong>Tickets-de-courses-macOS.dmg</strong>. Une petite fenêtre s'ouvre.</p>
+  </div></div>
+
+  <div class="pas"><div class="n">2</div><div>
+    <h3>Glissez l'application dans « Applications »</h3>
+    <p>Cliquez sur l'icône <strong>Tickets de courses</strong>, gardez le bouton enfoncé, glissez-la sur le dossier <strong>Applications</strong>, puis relâchez. Attendez la fin de la copie (quelques secondes).</p>
+    <p>Ensuite, vous pouvez fermer cette fenêtre. Dans la colonne de gauche du Finder, cliquez sur le petit triangle <strong>⏏</strong> à côté de « Tickets de courses » pour l'éjecter.</p>
+  </div>
+    <figure>
+      <div class="mac" style="width:78%;margin:0 auto">
+        <div class="barre"><i></i><i></i><i></i><span>Tickets de courses</span></div>
+        <div class="dmg">
+          <div class="icone-app"><img src="../../packaging/icone.png" alt="">Tickets de courses</div>
+          <div class="fleche"><span>glisser ici</span></div>
+          <div class="icone-app"><div class="dossier"></div>Applications</div>
+        </div>
+      </div>
+      <figcaption style="justify-content:center"><span class="etiquette illustration">Illustration</span><span>La fenêtre qui s'ouvre avec le fichier .dmg.</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="pas"><div class="n">3</div><div>
+    <h3>Premier lancement : clic droit › Ouvrir</h3>
+    <p>L'application n'est pas signée par Apple : la première fois, macOS se méfie. Dans le Finder, cliquez sur <strong>Applications</strong>, faites un <strong>clic droit</strong> sur <strong>Tickets de courses</strong> et choisissez <strong>Ouvrir</strong>.</p>
+    <p>Si un message apparaît avec un bouton <span class="btn">Ouvrir</span>, cliquez dessus : c'est terminé. Les fois suivantes, un double-clic suffira.</p>
+  </div>
+    <figure>
+      <div class="mac" style="width:84%;margin:0 auto">
+        <div class="barre"><i></i><i></i><i></i><span>Applications</span></div>
+        <div class="finder" style="min-height:66mm">
+          <div class="cote-g"><small>Favoris</small><div>Bureau</div><div>Documents</div><div>Téléchargements</div><div class="actif">Applications</div></div>
+          <div class="liste">
+            <div class="ligne"><span class="mini"></span>Calculette</div>
+            <div class="ligne"><span class="mini"></span>Plans</div>
+            <div class="ligne"><span class="mini"></span>Safari</div>
+            <div class="ligne choisi"><img src="../../packaging/icone.png" alt="">Tickets de courses</div>
+            <div class="ligne"><span class="mini"></span>TV</div>
+            <div class="menu" style="top:24mm">
+              <div class="sel" style="outline:2.5px solid var(--repere);outline-offset:0.8mm">Ouvrir</div>
+              <div>Afficher le contenu du paquet</div><hr>
+              <div>Placer dans la corbeille</div><hr>
+              <div>Lire les informations</div><div>Renommer</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption style="justify-content:center"><span class="etiquette illustration">Illustration</span><span>Clic droit sur l'application, puis « Ouvrir ».</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="pas"><div class="n">4</div><div>
+    <h3>Si macOS bloque encore l'ouverture</h3>
+    <p>Sur les Mac récents, le message n'a souvent <strong>pas</strong> de bouton « Ouvrir » : seulement <span class="btn">Terminé</span> et <span class="btn">Placer dans la corbeille</span>. Cliquez sur <strong>Terminé</strong> (surtout pas « Placer dans la corbeille »), puis :</p>
+    <ol style="margin-top:2mm">
+      <li>Cliquez sur la pomme, tout en haut à gauche de l'écran, puis sur <strong>Réglages Système…</strong></li>
+      <li>Dans la colonne de gauche, cliquez sur <strong>Confidentialité et sécurité</strong>.</li>
+      <li>Faites défiler vers le bas jusqu'à la partie <strong>Sécurité</strong>. Une ligne parle de « Tickets de courses » : cliquez sur <span class="btn">Ouvrir quand même</span>.</li>
+      <li>Tapez le mot de passe de votre Mac (ou posez le doigt sur Touch ID), puis cliquez encore sur <span class="btn">Ouvrir quand même</span> dans le message qui suit.</li>
+    </ol>
+    <p>Le bouton reste disponible environ une heure après la tentative d'ouverture. S'il n'apparaît pas, refaites l'étape 3 puis revenez ici.</p>
+  </div>
+    <figure>
+      <div class="cote" style="align-items:center">
+        <div style="flex:0 0 36%">
+          <div class="alerte" style="width:100%">
+            <div class="bouclier">!</div>
+            <p class="titre">« Tickets de courses » n'a pas été ouvert</p>
+            <p>Apple n'a pas pu confirmer que « Tickets de courses » ne contient pas de logiciel malveillant…</p>
+            <div class="boutons"><div class="bleu entoure">Terminé</div><div>Placer dans la corbeille</div></div>
+          </div>
+        </div>
+        <div class="mac">
+          <div class="barre"><i></i><i></i><i></i><span>Confidentialité et sécurité</span></div>
+          <div class="reglages-mac" style="grid-template-columns:40mm 1fr">
+            <div class="cote-g"><div><i></i>Général</div><div><i></i>Apparence</div><div><i></i>Bureau et Dock</div><div><i></i>Notifications</div><div class="actif"><i></i>Confidentialité et sécurité</div><div><i></i>Touch ID et mot de passe</div></div>
+            <div class="droite">
+              <p class="titre">Sécurité</p>
+              <div class="groupe">Autoriser les applications téléchargées depuis :<br><b>App Store et développeurs identifiés</b></div>
+              <div class="groupe bloque"><span>L'ouverture de « <b>Tickets de courses</b> » a été bloquée pour protéger votre Mac.</span><span class="ouvrir">Ouvrir quand même</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption style="justify-content:center"><span class="etiquette illustration">Illustration</span><span>À gauche le message de macOS, à droite Réglages Système › Confidentialité et sécurité.</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="encadre info"><h4>C'est installé</h4>L'application s'ouvre avec l'ardoise verte à gauche. Pour la retrouver ensuite : Launchpad, ou Finder › Applications › Tickets de courses. Astuce : une fois ouverte, faites un clic droit sur son icône dans le Dock › Options › <strong>Garder dans le Dock</strong>.</div>
+</section>
+
+<!-- ================= 3. Clé Gemini ================= -->
+<section>
+  <div class="section-titre"><div class="numero">3</div><div><h2>Créer la clé Gemini gratuite</h2><p>Gemini, le service de Google, lit le magasin, la date et le montant sur vos photos</p></div></div>
+
+  <p class="intro">La « clé » est un long code secret qui autorise l'application à utiliser Gemini. Elle est gratuite ; il faut seulement un compte Google. Sans clé, l'application marche quand même, mais vous tapez les tickets à la main.</p>
+
+  <div class="pas"><div class="n">1</div><div>
+    <h3>Ouvrez Google AI Studio et connectez-vous</h3>
+    <p>Dans Safari, allez à l'adresse <span class="url">aistudio.google.com/apikey</span> (ou, dans l'application : <strong>Réglages</strong> › lien « Google AI Studio »). Google demande de vous connecter : tapez votre adresse Gmail, cliquez <span class="btn">Suivant</span>, puis votre mot de passe Google.</p>
+  </div>
+    <figure class="etroit" style="width:74%">
+      <div class="cadre"><img src="captures/web-google-connexion.png" alt="Page de connexion Google">
+        <span class="rep" style="left:51.6%;top:32.8%;width:30.9%;height:8.4%"><b>1</b></span>
+        <span class="rep droite" style="left:73.3%;top:62.8%;width:9.3%;height:6.9%"><b>2</b></span>
+      </div>
+      <figcaption><span class="etiquette capture">Capture</span><span><b style="color:var(--repere)">1</b> votre adresse Gmail · <b style="color:var(--repere)">2</b> Suivant. Pas de compte ? « Créer un compte ».</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="pas"><div class="n">2</div><div>
+    <h3>La première fois : acceptez les conditions</h3>
+    <p>À votre première visite, Google affiche ses conditions d'utilisation (en anglais) : cochez la case demandée et validez. Google prépare alors votre espace, et crée parfois tout seul une première clé.</p>
+  </div></div>
+</section>
+
+<section>
+  <div class="pas"><div class="n">3</div><div>
+    <h3>Créez la clé : « Create API key »</h3>
+    <p>Vous arrivez sur la page <strong>« API Keys »</strong> (clés API). Le site est en anglais :</p>
+    <ul>
+      <li>si une clé est déjà dans la liste, gardez-la et passez à la suite ;</li>
+      <li>sinon, cliquez sur le bouton bleu <span class="btn">Create API key</span> (« créer une clé »). Si une fenêtre vous demande de choisir un projet, laissez le choix proposé et validez.</li>
+    </ul>
+    <p>Copiez ensuite la clé : cliquez sur l'icône <strong>copier</strong> (deux petits carrés) à côté d'elle. Si vous ne la voyez pas, cliquez sur le nom de la clé pour l'afficher, puis copiez-la.</p>
+  </div>
+    <figure>
+      <div class="mac navigateur">
+        <div class="barre"><i></i><i></i><i></i><span>Google AI Studio</span></div>
+        <div class="barre-url">‹ › <span>aistudio.google.com/apikey</span></div>
+        <div class="studio">
+          <div class="cote-g"><div>Home</div><div>Playground</div><div>Build</div><div>Dashboard</div><div class="actif">API Keys</div><div>Projects</div><div>Usage</div></div>
+          <div class="droite">
+            <div class="entete-studio"><p class="titre">API Keys</p><span class="creer">+ Create API key</span></div>
+            <table><tr><th>Key</th><th>Project</th><th>Created</th></tr>
+              <tr><td>•••••••••••••••• <span class="copier"></span></td><td>Default Gemini Project</td><td>Dec 6, 2026</td></tr></table>
+          </div>
+        </div>
+      </div>
+      <figcaption><span class="etiquette illustration">Illustration</span><span>La page « API Keys » de Google AI Studio, visible seulement une fois connectée. Google change parfois ses écrans : cherchez les mots <strong>API key</strong> et <strong>Create API key</strong>.</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="pas"><div class="n">4</div><div>
+    <h3>Collez la clé dans l'application</h3>
+    <p>Dans Tickets de courses, cliquez sur <strong>Réglages</strong> (en bas à gauche). Cliquez dans le champ <strong>Clé Gemini</strong>, collez avec <strong>⌘ + V</strong>, puis cliquez sur <span class="btn">✓ Enregistrer</span>. Le message « Réglages enregistrés. » apparaît. Ne touchez pas au champ « Modèle ».</p>
+  </div>
+    <figure class="etroit" style="width:90%">
+      <div class="cadre"><img src="captures/i-reglages.png" alt="Écran Réglages de l'application">
+        <span class="rep" style="left:1.9%;top:87.7%;width:21.3%;height:5.1%"><b>1</b></span>
+        <span class="rep droite" style="left:30.4%;top:37.7%;width:52.3%;height:4.9%"><b>2</b></span>
+        <span class="rep apres" style="left:30.4%;top:57.7%;width:10.6%;height:4.9%"><b>3</b></span>
+      </div>
+      <figcaption><span class="etiquette capture">Capture</span><span><b style="color:var(--repere)">1</b> Réglages · <b style="color:var(--repere)">2</b> collez la clé ici · <b style="color:var(--repere)">3</b> Enregistrer.</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="encadre attention"><h4>La clé est comme un mot de passe</h4>Ne l'envoyez à personne et ne la publiez nulle part. Si vous pensez qu'elle a été vue, supprimez-la dans AI Studio, créez-en une nouvelle et recollez-la dans Réglages. Bon à savoir : avec une clé gratuite, la photo du ticket est envoyée à Google pour être lue, et Google peut s'en servir pour améliorer ses services. Tout le reste reste sur votre Mac.</div>
+</section>
+
+<!-- ================= 4. Ajouter des tickets ================= -->
+<section>
+  <div class="section-titre"><div class="numero">4</div><div><h2>Ajouter des tickets</h2><p>Sur l'écran « À pointer », depuis le Mac ou depuis le téléphone</p></div></div>
+
+  <div class="pas"><div class="n">1</div><div>
+    <h3>Depuis le Mac : glissez les photos</h3>
+    <p>Ouvrez le dossier ou l'app Photos où sont les photos de vos tickets. Sélectionnez-les, puis glissez-les dans le cadre en pointillés <strong>« Glissez ici les photos de vos tickets »</strong>. Vous pouvez aussi cliquer sur <span class="btn">Ajouter des photos</span> et les choisir.</p>
+    <p>Chaque photo devient une ligne « Lecture du ticket… » : quelques secondes plus tard, le magasin, la date et le montant s'affichent tout seuls.</p>
+  </div>
+    <figure>
+      <div class="cadre"><img src="captures/b-depot.png" alt="Zone de dépôt des photos"></div>
+      <figcaption><span class="etiquette capture">Capture</span><span>Le cadre devient plus foncé quand vous glissez des photos dessus.</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="encadre info" style="margin-top:-2mm"><h4>Vérifiez ce que Gemini a lu</h4>Si une ligne porte l'étiquette <strong>« À vérifier »</strong>, cliquez sur le crayon ✎ à droite, corrigez si besoin, puis cliquez sur <span class="btn">C'est juste</span>. Pas de photo ? Le bouton <span class="btn">Saisir sans photo</span> crée un ticket à remplir à la main.</div>
+
+  <div class="pas"><div class="n">2</div><div>
+    <h3>Depuis le téléphone : scannez le QR code</h3>
+    <p>Le téléphone doit être connecté au <strong>même Wi-Fi</strong> que le Mac. Sur le Mac, cliquez sur <span class="btn">Depuis le téléphone</span> : un QR code s'affiche.</p>
+    <ol>
+      <li>Ouvrez l'appareil photo du téléphone et visez le QR code.</li>
+      <li>Touchez le lien qui apparaît à l'écran : la page « Tickets de courses » s'ouvre.</li>
+      <li>Touchez <strong>Prendre un ticket en photo</strong> (ou <strong>Choisir dans mes photos</strong>). Les tickets arrivent sur le Mac tout seuls.</li>
+      <li>Quand vous avez fini, cliquez sur <span class="btn">J'ai fini</span> sur le Mac.</li>
+    </ol>
+  </div></div>
+  <figure class="cote" style="align-items:flex-end;margin-top:-3mm">
+    <div style="flex:0 0 58%"><div class="cadre"><img src="captures/e-telephone-zoom.png" alt="Fenêtre avec le QR code"></div></div>
+    <div style="flex:0 0 30%"><div class="cadre" style="border-radius:5mm"><img src="captures/j-telephone-page.png" alt="Page affichée sur le téléphone"></div></div>
+  </figure>
+  <figcaption style="margin-bottom:2mm"><span class="etiquette capture">Capture</span><span>À gauche, sur le Mac (le QR code de l'exemple ne mène nulle part) ; à droite, la page qui s'ouvre sur le téléphone. Le lien ne marche que tant que l'application est ouverte sur le Mac.</span></figcaption>
+
+  <div class="pas" style="margin-top:6mm"><div class="n">3</div><div>
+    <h3>La première fois : autorisez le réseau local</h3>
+    <p>La première fois que vous cliquez sur « Depuis le téléphone », macOS demande si l'application peut <strong>trouver des appareils sur le réseau local</strong>. Cliquez sur <span class="btn">Autoriser</span> : c'est ce qui permet au téléphone d'envoyer les photos au Mac.</p>
+    <p>Vous avez cliqué sur « Ne pas autoriser » par erreur ? Ouvrez le menu Pomme (tout en haut à gauche) › <strong>Réglages Système…</strong> › <strong>Confidentialité et sécurité</strong> › <strong>Réseau local</strong>, et activez l'interrupteur à côté de « Tickets de courses ».</p>
+  </div>
+    <figure>
+      <div class="alerte" style="width:86mm">
+        <img src="../../packaging/icone.png" alt="">
+        <p class="titre">Autoriser « Tickets de courses » à trouver des appareils sur les réseaux locaux ?</p>
+        <p>Recevoir les photos de tickets envoyées depuis votre téléphone sur le même Wi-Fi.</p>
+        <div class="boutons"><div>Ne pas autoriser</div><div class="bleu entoure">Autoriser</div></div>
+      </div>
+      <figcaption style="justify-content:center"><span class="etiquette illustration">Illustration</span><span>La demande de macOS. Le texte exact peut varier selon la version.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= 5. Pointer ================= -->
+<section>
+  <div class="section-titre"><div class="numero">5</div><div><h2>Pointer et lire le solde réel</h2><p>À faire chaque fois que vous regardez votre compte en banque</p></div></div>
+
+  <p class="intro"><strong>Solde réel = solde de la banque − tickets pas encore débités.</strong> Les tickets payés en espèces ne comptent pas : ils ne passeront jamais par la banque.</p>
+
+  <div class="pas"><div class="n">1</div><div>
+    <h3>Saisissez le solde de la banque</h3>
+    <p>Regardez le solde sur l'application ou le site de votre banque. Dans l'écran <strong>À pointer</strong>, en haut à droite, tapez-le dans <strong>« Solde affiché par la banque aujourd'hui »</strong> (par exemple <code>742,15</code>), puis cliquez sur <span class="btn">Enregistrer</span>.</p>
+  </div>
+    <figure class="etroit" style="width:52%">
+      <div class="cadre"><img src="captures/c-solde.png" alt="Champ du solde de la banque"></div>
+      <figcaption><span class="etiquette capture">Capture</span><span>Écrivez le montant avec une virgule, sans le signe €.</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="pas"><div class="n">2</div><div>
+    <h3>Cochez « Débité » ou « Payé en espèces »</h3>
+    <p>Comparez la liste avec les opérations de votre banque :</p>
+    <ul>
+      <li>la dépense apparaît sur le compte ? Cochez <strong>Débité</strong> : le ticket quitte la liste (il reste dans l'Historique) ;</li>
+      <li>vous avez payé <strong>en espèces</strong> ? Cliquez sur le crayon ✎ du ticket, puis cochez <strong>Payé en espèces</strong> : il ne sera jamais attendu à la banque ;</li>
+      <li>pas encore sur le compte ? Ne cochez rien, le ticket attend.</li>
+    </ul>
+  </div>
+    <figure>
+      <div class="cadre"><img src="captures/d-edition.png" alt="Ticket ouvert avec le crayon">
+        <span class="rep droite" style="left:84.8%;top:56.3%;width:14.2%;height:16.8%"><b>2</b></span>
+        <span class="rep" style="left:83.0%;top:10.7%;width:11.3%;height:12.9%"><b>1</b></span>
+      </div>
+      <figcaption><span class="etiquette capture">Capture</span><span><b style="color:var(--repere)">1</b> la case Débité · <b style="color:var(--repere)">2</b> après un clic sur le crayon ✎ : la case « Payé en espèces ». Si vous ne la voyez pas, agrandissez la fenêtre de l'application.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section>
+  <div class="pas"><div class="n">3</div><div>
+    <h3>Lisez le solde réel</h3>
+    <p>Le grand chiffre écrit à la craie, en haut à gauche, est votre <strong>solde réel</strong> : ce que vous pouvez encore dépenser. Dessous, le solde de la banque que vous avez saisi, et <strong>en jaune</strong> le « Reste à débiter » : les tickets qui ne sont pas encore passés à la banque.</p>
+  </div>
+    <figure>
+      <div class="cadre"><img src="captures/a-pointer.png" alt="Écran À pointer">
+        <span class="rep" style="left:1.2%;top:9%;width:22.6%;height:12.5%"><b>1</b></span>
+        <span class="rep" style="left:1.2%;top:31.5%;width:15%;height:7.5%"><b>2</b></span>
+        <span class="rep droite" style="left:82.6%;top:42.5%;width:9.8%;height:37%"><b>3</b></span>
+      </div>
+      <figcaption><span class="etiquette capture">Capture</span><span><b style="color:var(--repere)">1</b> solde réel · <b style="color:var(--repere)">2</b> reste à débiter, en jaune · <b style="color:var(--repere)">3</b> les cases Débité.</span></figcaption>
+    </figure>
+  </div>
+  <div class="encadre info"><h4>Exemple</h4>La banque affiche 742,15 €. Quatre tickets (201,47 €) ne sont pas encore débités. Le solde réel est donc 742,15 − 201,47 = <strong>540,68 €</strong>. Le pain payé en espèces n'est pas compté.</div>
+</section>
+
+<!-- ================= 6. Historique et Indicateurs ================= -->
+<section>
+  <div class="section-titre"><div class="numero">6</div><div><h2>Historique et Indicateurs</h2><p>Retrouver un ticket, voir où part l'argent</p></div></div>
+
+  <div class="pas"><div class="n">1</div><div>
+    <h3>Historique : tous vos tickets</h3>
+    <p>Cliquez sur <strong>Historique</strong> à gauche. Tous les tickets y sont, débités ou non. En haut, cherchez par magasin, choisissez des dates (Du… Au…), une catégorie ou un état. Le total des tickets affichés est indiqué au-dessus de la liste. Le crayon ✎ permet de corriger ou de supprimer un ticket.</p>
+  </div>
+    <figure>
+      <div class="cadre"><img src="captures/g-historique.png" alt="Écran Historique"></div>
+      <figcaption><span class="etiquette capture">Capture</span><span>L'écran Historique, avec ses filtres en haut.</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="pas"><div class="n">2</div><div>
+    <h3>Indicateurs : vos dépenses en un coup d'œil</h3>
+    <p>Cliquez sur <strong>Indicateurs</strong>. Une phrase résume le mois (total, comparaison avec le mois d'avant, panier moyen). Dessous : la courbe du solde réel à chaque pointage, les dépenses des 12 derniers mois, et la répartition par catégorie. Les flèches ‹ › en haut à droite changent de mois.</p>
+  </div>
+    <figure>
+      <div class="cadre"><img src="captures/h-indicateurs.png" alt="Écran Indicateurs"></div>
+      <figcaption><span class="etiquette capture">Capture</span><span>L'écran Indicateurs (chiffres inventés).</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= 7. Sauvegarde ================= -->
+<section>
+  <div class="section-titre"><div class="numero">7</div><div><h2>Sauvegarder et restaurer</h2><p>Une copie de tous vos tickets et de leurs photos, dans un seul fichier .zip</p></div></div>
+
+  <figure style="margin-bottom:7mm">
+    <div class="cadre"><img src="captures/k-sauvegarde.png" alt="Bloc Sauvegarde des Réglages">
+      <span class="rep" style="left:3.2%;top:61%;width:36.8%;height:28%"><b>1</b></span>
+      <span class="rep" style="left:40.5%;top:61%;width:36.8%;height:28%"><b>2</b></span>
+    </div>
+    <figcaption><span class="etiquette capture">Capture</span><span>Dans <strong>Réglages</strong>, partie « Sauvegarde » : <b style="color:var(--repere)">1</b> télécharger · <b style="color:var(--repere)">2</b> restaurer.</span></figcaption>
+  </figure>
+
+  <div class="pas"><div class="n">1</div><div>
+    <h3>Faire une sauvegarde</h3>
+    <p>Cliquez sur <strong>Réglages</strong>, puis sur <span class="btn">Télécharger une sauvegarde</span>. Un fichier nommé <code>tickets-courses-</code> suivi de la date (par exemple <code>tickets-courses-2026-12-06.zip</code>) est enregistré, en général dans <strong>Téléchargements</strong>. Si une fenêtre demande où l'enregistrer, choisissez Téléchargements.</p>
+    <p>Copiez ensuite ce fichier <strong>ailleurs que sur le Mac</strong> : clé USB, disque externe, Google Drive… Une fois par mois, c'est bien.</p>
+  </div></div>
+
+  <div class="pas"><div class="n">2</div><div>
+    <h3>Restaurer une sauvegarde</h3>
+    <p>Sur un nouveau Mac, ou après une erreur : ouvrez <strong>Réglages</strong>, cliquez sur <span class="btn">Restaurer une sauvegarde…</span> et choisissez le fichier <code>.zip</code>.</p>
+    <p>L'application demande : « Remplacer tous les tickets actuels par ceux de … ? ». Cliquez sur <span class="btn">OK</span>. Le message « Sauvegarde restaurée. » confirme que c'est fait.</p>
+  </div></div>
+
+  <div class="encadre attention"><h4>Restaurer remplace tout</h4>Les tickets présents dans l'application sont remplacés par ceux du fichier. Par sécurité, l'application garde une copie de l'état d'avant dans le dossier <span class="chemin">Documents › TicketsCourses › sauvegardes</span>. La clé Gemini n'est pas dans la sauvegarde : sur un nouveau Mac, recollez-la (étape 3).</div>
+</section>
+
+<!-- ================= 8. Mise à jour ================= -->
+<section>
+  <div class="section-titre"><div class="numero">8</div><div><h2>Mettre l'application à jour</h2><p>Directement depuis l'application, sans retourner sur le site</p></div></div>
+
+  <div class="pas"><div class="n">1</div><div>
+    <h3>Cliquez sur « Rechercher une mise à jour »</h3>
+    <p>Tout en bas de l'ardoise verte, sous Réglages, il est écrit « Version 0.1.0 · <u>Rechercher une mise à jour</u> ». Cliquez sur ce lien. L'application regarde s'il existe une version plus récente (il faut Internet).</p>
+  </div>
+    <figure class="etroit" style="width:46%">
+      <div class="cadre"><img src="captures/l-version.png" alt="Lien Rechercher une mise à jour">
+        <span class="rep droite" style="left:37.4%;top:81.3%;width:52%;height:9.6%"><b>1</b></span>
+      </div>
+      <figcaption><span class="etiquette capture">Capture</span><span>Le lien, sous la navigation.</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="pas"><div class="n">2</div><div>
+    <h3>Laissez la sauvegarde cochée, puis « Mettre à jour maintenant »</h3>
+    <p>Si une nouvelle version existe, une fenêtre l'annonce. La case <strong>« Sauvegarder mes tickets avant »</strong> est <strong>déjà cochée</strong> : laissez-la. Cliquez sur <span class="btn">Mettre à jour maintenant</span>.</p>
+    <p>L'application télécharge la nouvelle version (une à deux minutes), se ferme, puis <strong>se rouvre toute seule</strong>. Ne la relancez pas vous-même pendant ce temps. Vos tickets et leurs photos ne sont pas touchés.</p>
+    <p>Si la fenêtre dit « Vous avez la dernière version », il n'y a rien à faire : cliquez sur <span class="btn">Fermer</span>.</p>
+  </div>
+    <figure class="etroit" style="width:64%">
+      <div class="cadre"><img src="captures/f-mise-a-jour-zoom.png" alt="Fenêtre de mise à jour">
+        <span class="rep" style="left:5.7%;top:57.2%;width:88.7%;height:16.7%"><b>1</b></span>
+        <span class="rep droite" style="left:44.4%;top:75.6%;width:50%;height:16.5%"><b>2</b></span>
+      </div>
+      <figcaption><span class="etiquette capture">Capture</span><span>Exemple : la version 0.2.0 n'existe pas encore, elle sert seulement à montrer la fenêtre. <b style="color:var(--repere)">1</b> sauvegarde cochée · <b style="color:var(--repere)">2</b> Mettre à jour maintenant.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ================= 9. Données ================= -->
+<section>
+  <div class="section-titre"><div class="numero">9</div><div><h2>Où sont rangées vos données</h2><p>Tout est sur votre Mac, dans un seul dossier</p></div></div>
+
+  <div class="pas"><div class="n">1</div><div>
+    <h3>Le dossier Documents › TicketsCourses</h3>
+    <p>Ouvrez le Finder, cliquez sur <strong>Documents</strong>, puis sur le dossier <strong>TicketsCourses</strong>. Il contient :</p>
+    <ul>
+      <li><code>tickets.sqlite</code> : la liste de vos tickets et de vos soldes ;</li>
+      <li><code>photos</code> : les photos des tickets ;</li>
+      <li><code>reglages.json</code> : vos réglages, <strong>dont la clé Gemini</strong> ;</li>
+      <li><code>sauvegardes</code> : les copies faites avant une mise à jour ou une restauration ;</li>
+      <li><code>journal</code> : le journal de l'application (voir étape 10).</li>
+    </ul>
+    <p>Ne déplacez et ne renommez rien dans ce dossier. Mettre l'application à la corbeille n'efface <strong>pas</strong> ce dossier.</p>
+  </div>
+    <figure>
+      <div class="mac" style="width:84%;margin:0 auto">
+        <div class="barre"><i></i><i></i><i></i><span>TicketsCourses</span></div>
+        <div class="finder">
+          <div class="cote-g"><small>Favoris</small><div>Bureau</div><div class="actif">Documents</div><div>Téléchargements</div><div>Applications</div></div>
+          <div class="liste">
+            <div class="ligne"><span class="mini dos"></span>journal</div>
+            <div class="ligne"><span class="mini dos"></span>photos</div>
+            <div class="ligne"><span class="mini fic"></span>reglages.json</div>
+            <div class="ligne"><span class="mini dos"></span>sauvegardes</div>
+            <div class="ligne"><span class="mini fic"></span>tickets.sqlite</div>
+          </div>
+        </div>
+      </div>
+      <figcaption style="justify-content:center"><span class="etiquette illustration">Illustration</span><span>Le dossier TicketsCourses dans le Finder.</span></figcaption>
+    </figure>
+  </div>
+
+  <div class="encadre attention"><h4>Si « Documents » est synchronisé avec iCloud</h4>Sur beaucoup de Mac, l'option <strong>« Dossiers Bureau et Documents »</strong> d'iCloud Drive est activée. Dans ce cas, tout le dossier TicketsCourses part aussi sur iCloud : vos tickets, leurs photos <strong>et votre clé Gemini</strong>. Pour le vérifier : menu Pomme › Réglages Système › votre nom (en haut à gauche) › iCloud › iCloud Drive. Ce n'est pas dangereux en soi, mais il vaut mieux le savoir : ne partagez pas ce dossier, et pensez à la clé si quelqu'un d'autre accède à votre compte iCloud.</div>
+</section>
+
+<!-- ================= 10. Problèmes ================= -->
+<section>
+  <div class="section-titre"><div class="numero">10</div><div><h2>En cas de problème</h2><p>Les solutions courantes, et le journal à transmettre si besoin</p></div></div>
+
+  <table class="problemes">
+    <tr><th>Ce qui se passe</th><th>Que faire</th></tr>
+    <tr><td>macOS refuse d'ouvrir l'application</td><td>Étape 2, points 3 et 4 : clic droit › Ouvrir, puis Réglages Système › Confidentialité et sécurité › Ouvrir quand même.</td></tr>
+    <tr><td>Un ticket reste vide ou affiche un message sur la clé</td><td>Vérifiez la clé dans Réglages (étape 3). Puis crayon ✎ du ticket › <span class="btn">Relire avec Gemini</span>, ou complétez-le à la main.</td></tr>
+    <tr><td>Le téléphone n'arrive pas à ouvrir le lien du QR code</td><td>Même Wi-Fi sur le téléphone et le Mac (pas la 4G/5G). Autorisez le réseau local (étape 4, point 3). L'application doit rester ouverte sur le Mac.</td></tr>
+    <tr><td>« Cet ordinateur n'est connecté à aucun réseau Wi-Fi »</td><td>Connectez le Mac au Wi-Fi de la maison, puis recliquez sur « Depuis le téléphone ».</td></tr>
+    <tr><td>La case « Payé en espèces » n'est pas visible</td><td>Agrandissez la fenêtre de l'application (bouton vert en haut à gauche, ou tirez le bord).</td></tr>
+    <tr><td>Le solde réel affiche « — € »</td><td>Saisissez le solde de la banque (étape 5, point 1).</td></tr>
+    <tr><td>La mise à jour ne se fait pas</td><td>Vérifiez Internet et réessayez. Sinon, téléchargez la nouvelle version comme à l'étape 1 et glissez-la dans Applications : vos tickets restent dans Documents › TicketsCourses.</td></tr>
+  </table>
+
+  <div class="pas" style="margin-top:7mm"><div class="n">?</div><div>
+    <h3>Le journal, pour la personne qui vous aide</h3>
+    <p>L'application note ce qu'elle fait dans le dossier <span class="chemin">Documents › TicketsCourses › journal</span>. Si quelqu'un vous aide, envoyez-lui le fichier <code>application.log</code> (et <code>mise-a-jour.log</code> si le problème vient d'une mise à jour).</p>
+    <p><strong>N'envoyez jamais</strong> le fichier <code>reglages.json</code> : il contient votre clé Gemini.</p>
+  </div>
+    <figure>
+      <div class="mac" style="width:84%;margin:0 auto">
+        <div class="barre"><i></i><i></i><i></i><span>journal</span></div>
+        <div class="finder" style="min-height:30mm">
+          <div class="cote-g"><small>Favoris</small><div class="actif">Documents</div><div>Téléchargements</div></div>
+          <div class="liste">
+            <div class="ligne choisi"><span class="mini fic"></span>application.log</div>
+            <div class="ligne"><span class="mini dos"></span>fenetre</div>
+            <div class="ligne"><span class="mini fic"></span>mise-a-jour.log</div>
+          </div>
+        </div>
+      </div>
+      <figcaption style="justify-content:center"><span class="etiquette illustration">Illustration</span><span>Documents › TicketsCourses › journal. « mise-a-jour.log » n'existe qu'après une mise à jour.</span></figcaption>
+    </figure>
+  </div>
+</section>
+
+</body>
+</html>

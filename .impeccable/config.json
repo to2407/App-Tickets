@@ -1,0 +1,29 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "docs/guide/guide.html"
+        ],
+        "createdAt": "2026-12-06T14:13:04.502Z",
+        "reason": "Claude: only hits are the full-bleed print cover (24mm padding) and a dashed arrow line in a macOS mockup, checked in the rendered PDF"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "consolas",
+        "createdAt": "2026-12-06T14:13:36.886Z",
+        "reason": "Claude decided: monospace for URLs/paths in the printed PDF guide docs/guide/guide.html, not app UI"
+      },
+      {
+        "rule": "overused-font",
+        "value": "arial",
+        "createdAt": "2026-12-06T14:13:37.121Z",
+        "reason": "Claude decided: Arial only as fallback in docs/guide/guide.html illustrations imitating macOS and Google AI Studio windows, not app UI"
+      }
+    ]
+  }
+}
