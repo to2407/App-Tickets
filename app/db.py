@@ -6,6 +6,8 @@ import sqlite3
 from contextlib import closing, contextmanager
 from pathlib import Path
 
+from app.categories import PAR_DEFAUT
+
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS tickets (
     id INTEGER PRIMARY KEY,
@@ -26,14 +28,24 @@ CREATE TABLE IF NOT EXISTS soldes (
     solde_reel_cents INTEGER,               -- figé quand le pointage suivant est saisi
     saisi_le TEXT NOT NULL DEFAULT (datetime('now', 'localtime'))
 );
+CREATE TABLE IF NOT EXISTS categories (     -- rubriques, dans l'ordre de création (rowid)
+    nom TEXT PRIMARY KEY COLLATE NOCASE,
+    couleur TEXT NOT NULL
+);
 """
 
 
 class Db:
     def __init__(self, path: Path) -> None:
         self.path = path
+        self.preparer()
+
+    def preparer(self) -> None:
+        """Tables manquantes et rubriques de départ (base neuve ou sauvegarde d'avant les rubriques)."""
         with self.tx() as c:
             c.executescript(SCHEMA)
+            if not c.execute("SELECT 1 FROM categories LIMIT 1").fetchone():
+                c.executemany("INSERT INTO categories (nom, couleur) VALUES (?, ?)", PAR_DEFAUT)
 
     @contextmanager
     def tx(self):

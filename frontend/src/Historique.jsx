@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import { CATEGORIES, euros, useCharge } from './api.js'
+import { euros, useCharge } from './api.js'
 import Ticket from './Ticket.jsx'
 
-export default function Historique({ rechargerResume }) {
+export default function Historique({ rechargerResume, categories }) {
   const [filtres, setFiltres] = useState({ q: '', du: '', au: '', categorie: '', debite: '' })
   const params = new URLSearchParams(Object.entries(filtres).filter(([, v]) => v !== ''))
   const [tickets, recharger, erreurChargement] = useCharge(`/api/tickets?${params}`)
@@ -21,7 +21,7 @@ export default function Historique({ rechargerResume }) {
         <label>Catégorie
           <select value={filtres.categorie} onChange={changer('categorie')}>
             <option value="">Toutes</option>
-            {CATEGORIES.map((c) => <option key={c.nom}>{c.nom}</option>)}
+            {categories.map((c) => <option key={c.nom}>{c.nom}</option>)}
           </select>
         </label>
         <label>État
@@ -42,7 +42,7 @@ export default function Historique({ rechargerResume }) {
         <>
           <p className="consigne">{tickets.length} ticket{tickets.length > 1 ? 's' : ''} · {euros(total)}</p>
           <ul className="tickets">
-            {tickets.map((t) => <Ticket key={t.id} ticket={t} onErreur={setErreur} onChange={() => { recharger(); rechargerResume() }} />)}
+            {tickets.map((t) => <Ticket key={t.id} ticket={t} categories={categories} onErreur={setErreur} onChange={() => { recharger(); rechargerResume() }} />)}
           </ul>
         </>
       ))}

@@ -213,6 +213,28 @@ dialog::backdrop { background: rgb(20 28 24 / 55%); }
 .bloc { background: var(--carte); border: 1px solid var(--filet); border-radius: 12px; padding: 22px 24px; display: flex; flex-direction: column; gap: 14px; }
 .bloc p { max-width: 70ch; }
 .bloc .bouton { align-self: flex-start; }
+.rubriques { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--filet); }
+.rubrique {
+  display: grid; grid-template-columns: 28px minmax(0, 1fr) auto 36px; align-items: center; gap: 4px 12px;
+  padding: 8px 0; border-bottom: 1px solid var(--filet);
+}
+.rubrique-nom { font-size: 15px; min-width: 0; }
+input.rubrique-nom { border-color: transparent; background: transparent; }
+input.rubrique-nom:hover { border-color: var(--filet); }
+input.rubrique-nom:focus-visible { background: var(--carte); }
+.rubrique-nom.fixe { padding: 0 11px; }
+.rubrique-nombre { font-variant-numeric: tabular-nums; text-align: right; }
+.bouton-icone-place { width: 36px; }
+.teinte {
+  width: 24px; height: 24px; padding: 0; border-radius: 50%; cursor: pointer;
+  background: var(--cat); border: 2px solid var(--carte); box-shadow: 0 0 0 1px var(--filet);
+  transition: transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.teinte:hover { transform: scale(1.12); }
+.teinte[aria-expanded="true"], .teinte[aria-checked="true"] { box-shadow: 0 0 0 2px var(--ardoise); }
+.palette { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 10px; padding: 4px 0 2px; }
+.bloc form.actions input { flex: 1 1 220px; }
+.bloc form.actions .bouton { align-self: auto; }
 
 /* ---------- Indicateurs ---------- */
 .choix-mois { display: flex; gap: 6px; align-items: center; }

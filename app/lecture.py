@@ -7,6 +7,7 @@ import threading
 from pathlib import Path
 
 from app import gemini
+from app.categories import AUTRE
 
 MIMES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp",
          ".heic": "image/heic", ".heif": "image/heif"}
@@ -52,13 +53,19 @@ class Lecture:
         r = self.reglages()
         if not r.get("gemini_cle"):
             return self._noter(ticket_id, "Pas de clé Gemini (Réglages) : à remplir à la main.")
+        with self.db.tx() as c:
+            categories = [r[0] for r in c.execute("SELECT nom FROM categories")]
         chemin = self.photos / row["photo"]
         reponse = self.appeler(r["gemini_cle"], r.get("gemini_modele") or gemini.MODELE_PAR_DEFAUT,
-                               chemin.read_bytes(), MIMES[chemin.suffix.lower()], gemini.PROMPT)
-        champs = gemini.interpreter(reponse)
+                               chemin.read_bytes(), MIMES[chemin.suffix.lower()], categories)
+        champs = gemini.interpreter(reponse, categories)
         with self.db.tx() as c:
-            c.execute("UPDATE tickets SET magasin = ?, date = ?, montant_cents = ?, categorie = ?, especes = ?, "
-                      "statut = 'a_verifier', note = NULL WHERE id = ?", (*champs.values(), ticket_id))
+            # Rubrique supprimée pendant la lecture : « Autre ».
+            c.execute("UPDATE tickets SET magasin = ?, date = ?, montant_cents = ?, "
+                      "categorie = COALESCE((SELECT nom FROM categories WHERE nom = ?), ?), especes = ?, "
+                      "statut = 'a_verifier', note = NULL WHERE id = ?",
+                      (champs["magasin"], champs["date"], champs["montant_cents"], champs["categorie"], AUTRE,
+                       champs["especes"], ticket_id))
 
     def _noter(self, ticket_id: int, note: str) -> None:
         with self.db.tx() as c:

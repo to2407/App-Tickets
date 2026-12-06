@@ -20,8 +20,8 @@ class FauxGemini:
         self.reponses = list(reponses)
         self.appels = []
 
-    def __call__(self, cle, modele, image, mime, prompt):
-        self.appels.append({"cle": cle, "modele": modele, "image": image, "mime": mime})
+    def __call__(self, cle, modele, image, mime, categories):
+        self.appels.append({"cle": cle, "modele": modele, "image": image, "mime": mime, "categories": categories})
         r = self.reponses.pop(0)
         if isinstance(r, Exception):
             raise r
@@ -154,3 +154,27 @@ def test_lecture_interrompue_reprend_apres_restauration(avec_gemini, tmp_path):
     client.app.state.lecture.attendre()
 
     assert client.get(f"/api/tickets/{ticket_id}").json()["statut"] == "a_verifier"
+
+
+def test_gemini_classe_dans_les_rubriques_de_la_personne(avec_gemini):
+    client, faux = avec_gemini(reponse_gemini('{"magasin": "Animalis", "montant": 20, "categorie": "Animaux"}'))
+    client.post("/api/categories", json={"nom": "Animaux"})
+    client.delete("/api/categories/Loisirs")
+
+    t = envoyer(client)
+
+    assert "Animaux" in faux.appels[0]["categories"] and "Loisirs" not in faux.appels[0]["categories"]
+    assert t["categorie"] == "Animaux"
+
+
+def test_rubrique_supprimee_pendant_la_lecture_donne_autre(avec_gemini):
+    client, faux = avec_gemini(reponse_gemini('{"magasin": "Fnac", "montant": 30, "categorie": "Loisirs"}'))
+
+    def lire_puis_supprimer(*args):  # la personne supprime « Loisirs » pendant que Gemini lit la photo
+        client.delete("/api/categories/Loisirs")
+        return faux(*args)
+
+    client.app.state.lecture.appeler = lire_puis_supprimer
+    t = envoyer(client)
+
+    assert t["categorie"] == "Autre"

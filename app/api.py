@@ -9,23 +9,23 @@ import tempfile
 import threading
 import uuid
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 import segno
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel
+from pydantic import BaseModel, StringConstraints
 from starlette.background import BackgroundTask
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app import __version__, gemini, indicateurs, mise_a_jour, paths, sauvegarde
-from app.categories import CATEGORIES
+from app.categories import AUTRE, COULEURS
 from app.db import Db
 from app.lecture import MIMES, Lecture
 from app.telephone import ServeurTelephone, create_telephone_app
 
-Categorie = Literal[CATEGORIES]
+NomRubrique = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
 TAILLE_MAX_PHOTO = 15 * 1024 * 1024  # Gemini accepte 20 Mo par requête, encodage base64 compris
 
 
@@ -33,7 +33,7 @@ class TicketIn(BaseModel):
     magasin: str = ""
     date: dt.date | None = None
     montant_cents: int = 0
-    categorie: Categorie = "Autre"
+    categorie: str = AUTRE
     especes: bool = False
 
 
@@ -41,7 +41,7 @@ class TicketPatch(BaseModel):
     magasin: str | None = None
     date: dt.date | None = None
     montant_cents: int | None = None
-    categorie: Categorie | None = None
+    categorie: str | None = None
     especes: bool | None = None
     debite: bool | None = None
     statut: Literal["ok"] | None = None  # « Valider » un ticket lu par Gemini
@@ -50,6 +50,11 @@ class TicketPatch(BaseModel):
 class ReglagesIn(BaseModel):
     gemini_cle: str | None = None
     gemini_modele: str | None = None
+
+
+class CategorieIn(BaseModel):
+    nom: NomRubrique
+    couleur: Literal[COULEURS] | None = None
 
 
 class SoldeIn(BaseModel):
@@ -100,9 +105,17 @@ def create_app(data_dir: Path, appeler_gemini=gemini.appeler, frontend: Path | N
             raise HTTPException(404, "Ticket introuvable")
         return ticket_dict(row)
 
+    def verifier_categorie(c, nom: str, code: int = 422) -> str:
+        """Nom exact de la rubrique (« maison » → « Maison ») ; erreur ``code`` si elle n'existe pas."""
+        row = c.execute("SELECT nom FROM categories WHERE nom = ?", (nom,)).fetchone()
+        if row is None:
+            raise HTTPException(code, f"Rubrique introuvable : « {nom} ».")
+        return row["nom"]
+
     @app.post("/api/tickets")
     def creer_ticket(t: TicketIn):
         with db.tx() as c:
+            t.categorie = verifier_categorie(c, t.categorie)
             cur = c.execute(
                 "INSERT INTO tickets (magasin, date, montant_cents, categorie, especes) VALUES (?, ?, ?, ?, ?)",
                 (t.magasin, t.date and t.date.isoformat(), t.montant_cents, t.categorie, t.especes))
@@ -158,6 +171,46 @@ def create_app(data_dir: Path, appeler_gemini=gemini.appeler, frontend: Path | N
         app.state.lecture.ajouter(ticket_id)
         return {**t, "statut": "lecture", "note": None}
 
+    @app.get("/api/categories")
+    def lister_categories():
+        with db.tx() as c:
+            rows = c.execute("SELECT nom, couleur, (SELECT COUNT(*) FROM tickets t WHERE t.categorie = categories.nom) "
+                             "AS nb_tickets FROM categories ORDER BY nom = ?, rowid", (AUTRE,)).fetchall()
+        return [dict(r) for r in rows]
+
+    @app.post("/api/categories")
+    def ajouter_categorie(r: CategorieIn):
+        with db.tx() as c:
+            if c.execute("SELECT 1 FROM categories WHERE nom = ?", (r.nom,)).fetchone():
+                raise HTTPException(409, f"La rubrique « {r.nom} » existe déjà.")
+            prises = {x[0] for x in c.execute("SELECT couleur FROM categories")}
+            n = c.execute("SELECT COUNT(*) FROM categories").fetchone()[0]
+            couleur = r.couleur or next((x for x in COULEURS if x not in prises), COULEURS[n % len(COULEURS)])
+            c.execute("INSERT INTO categories (nom, couleur) VALUES (?, ?)", (r.nom, couleur))
+        return lister_categories()
+
+    @app.put("/api/categories/{nom:path}")  # :path : le nom peut contenir « / »
+    def modifier_categorie(nom: str, r: CategorieIn):
+        with db.tx() as c:
+            nom = verifier_categorie(c, nom, 404)
+            if r.nom != nom and nom == AUTRE:
+                raise HTTPException(400, "La rubrique « Autre » ne se renomme pas.")
+            if r.nom.lower() != nom.lower() and c.execute("SELECT 1 FROM categories WHERE nom = ?", (r.nom,)).fetchone():
+                raise HTTPException(409, f"La rubrique « {r.nom} » existe déjà.")
+            c.execute("UPDATE categories SET nom = ?, couleur = COALESCE(?, couleur) WHERE nom = ?", (r.nom, r.couleur, nom))
+            c.execute("UPDATE tickets SET categorie = ? WHERE categorie = ?", (r.nom, nom))
+        return lister_categories()
+
+    @app.delete("/api/categories/{nom:path}")
+    def supprimer_categorie(nom: str):
+        with db.tx() as c:
+            nom = verifier_categorie(c, nom, 404)
+            if nom == AUTRE:
+                raise HTTPException(400, "La rubrique « Autre » ne se supprime pas.")
+            c.execute("UPDATE tickets SET categorie = ? WHERE categorie = ?", (AUTRE, nom))
+            c.execute("DELETE FROM categories WHERE nom = ?", (nom,))
+        return lister_categories()
+
     @app.get("/api/reglages")
     def voir_reglages():
         r = lire_reglages()
@@ -179,6 +232,8 @@ def create_app(data_dir: Path, appeler_gemini=gemini.appeler, frontend: Path | N
             champs["statut"] = "ok"  # corrigé ou validé par la personne
         with db.tx() as c:
             get_ticket(c, ticket_id)
+            if champs.get("categorie") is not None:
+                champs["categorie"] = verifier_categorie(c, champs["categorie"])
             if champs:
                 # Noms de colonnes : uniquement ceux du modèle TicketPatch.
                 sets = ", ".join(f"{k} = ?" for k in champs)
@@ -186,7 +241,7 @@ def create_app(data_dir: Path, appeler_gemini=gemini.appeler, frontend: Path | N
             return get_ticket(c, ticket_id)
 
     @app.get("/api/tickets")
-    def lister_tickets(debite: bool | None = None, q: str = "", categorie: Categorie | None = None,
+    def lister_tickets(debite: bool | None = None, q: str = "", categorie: str | None = None,
                        du: dt.date | None = None, au: dt.date | None = None):
         where, args = ["1"], []
         if debite is not None:
@@ -252,6 +307,7 @@ def create_app(data_dir: Path, appeler_gemini=gemini.appeler, frontend: Path | N
             sauvegarde.restaurer(fichier.file, db.path, photos, data_dir / "sauvegardes")
         except sauvegarde.SauvegardeInvalide as e:
             raise HTTPException(400, str(e)) from e
+        db.preparer()  # sauvegarde d'avant les rubriques : on remet celles de départ
         app.state.lecture.reprendre()
         return resume()
 

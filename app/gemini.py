@@ -9,28 +9,31 @@ import re
 import urllib.error
 import urllib.request
 
-from app.categories import CATEGORIES
+from app.categories import AUTRE
 
 MODELE_PAR_DEFAUT = "gemini-flash-latest"
 
-PROMPT = (
-    "Voici la photo d'un ticket de caisse français. Donne : le nom du magasin (court, ex. « Carrefour Market »), "
-    "la date d'achat au format AAAA-MM-JJ, le montant TOTAL payé en euros (nombre), la catégorie la plus "
-    f"probable parmi : {', '.join(CATEGORIES)}, et especes = true seulement si le ticket indique un paiement "
-    "en espèces. Mets null pour ce qui est illisible."
-)
+def prompt(categories: list[str]) -> str:
+    return (
+        "Voici la photo d'un ticket de caisse français. Donne : le nom du magasin (court, ex. « Carrefour Market »), "
+        "la date d'achat au format AAAA-MM-JJ, le montant TOTAL payé en euros (nombre), la catégorie la plus "
+        f"probable parmi : {', '.join(categories)}, et especes = true seulement si le ticket indique un paiement "
+        "en espèces. Mets null pour ce qui est illisible."
+    )
 
-SCHEMA = {
-    "type": "OBJECT",
-    "properties": {
-        "magasin": {"type": "STRING", "nullable": True},
-        "date": {"type": "STRING", "nullable": True},
-        "montant": {"type": "NUMBER", "nullable": True},
-        "categorie": {"type": "STRING", "enum": list(CATEGORIES)},
-        "especes": {"type": "BOOLEAN"},
-    },
-    "required": ["magasin", "date", "montant", "categorie", "especes"],
-}
+
+def schema(categories: list[str]) -> dict:
+    return {
+        "type": "OBJECT",
+        "properties": {
+            "magasin": {"type": "STRING", "nullable": True},
+            "date": {"type": "STRING", "nullable": True},
+            "montant": {"type": "NUMBER", "nullable": True},
+            "categorie": {"type": "STRING", "enum": list(categories)},
+            "especes": {"type": "BOOLEAN"},
+        },
+        "required": ["magasin", "date", "montant", "categorie", "especes"],
+    }
 
 CLE_REFUSEE = "Clé Gemini refusée : vérifiez-la dans Réglages."
 ERREURS = {
@@ -41,14 +44,14 @@ ERREURS = {
 }
 
 
-def appeler(cle: str, modele: str, image: bytes, mime: str, prompt: str) -> dict:
-    """Envoie la photo à Gemini ; renvoie le corps JSON de la réponse. Erreurs en français."""
+def appeler(cle: str, modele: str, image: bytes, mime: str, categories: list[str]) -> dict:
+    """Envoie la photo à Gemini (à classer dans ``categories``) ; renvoie le corps JSON de la réponse. Erreurs en français."""
     corps = {
         "contents": [{"parts": [
             {"inline_data": {"mime_type": mime, "data": base64.b64encode(image).decode("ascii")}},
-            {"text": prompt},
+            {"text": prompt(categories)},
         ]}],
-        "generationConfig": {"responseMimeType": "application/json", "responseSchema": SCHEMA},
+        "generationConfig": {"responseMimeType": "application/json", "responseSchema": schema(categories)},
     }
     req = urllib.request.Request(
         f"https://generativelanguage.googleapis.com/v1beta/models/{modele}:generateContent",
@@ -68,7 +71,7 @@ def appeler(cle: str, modele: str, image: bytes, mime: str, prompt: str) -> dict
         raise RuntimeError("Gemini injoignable : vérifiez la connexion internet.") from e
 
 
-def interpreter(reponse: dict) -> dict:
+def interpreter(reponse: dict, categories: list[str]) -> dict:
     """Champs du ticket à partir de la réponse de Gemini ; ce qui est douteux devient vide."""
     try:
         texte = reponse["candidates"][0]["content"]["parts"][0]["text"]
@@ -85,7 +88,7 @@ def interpreter(reponse: dict) -> dict:
         "magasin": str(d.get("magasin") or "").strip()[:80],
         "date": _date(d.get("date")),
         "montant_cents": _cents(d.get("montant")),
-        "categorie": d.get("categorie") if d.get("categorie") in CATEGORIES else "Autre",
+        "categorie": d.get("categorie") if d.get("categorie") in categories else AUTRE,
         "especes": d.get("especes") is True,
     }
 

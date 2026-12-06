@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { api, CATEGORIES, couleurCategorie, dateCourte, euros, eurosSaisie, lireEuros } from './api.js'
+import { api, couleurCategorie, dateCourte, euros, eurosSaisie, lireEuros } from './api.js'
 import Icone from './icones.jsx'
 
 /**
  * Une rangée de ticket : vignette, champs modifiables, cases Espèces et Débité.
  * Espace coche « Débité », flèches haut/bas passent au ticket voisin.
  */
-export default function Ticket({ ticket, onChange, onRetire, onErreur }) {
+export default function Ticket({ ticket, categories, onChange, onRetire, onErreur }) {
   const [ouvert, setOuvert] = useState(ticket.statut === 'a_verifier')
   const [barre, setBarre] = useState(false)
   const [coche, setCoche] = useState(null) // affichage immédiat, avant la réponse du serveur
@@ -54,7 +54,7 @@ export default function Ticket({ ticket, onChange, onRetire, onErreur }) {
           {ticket.statut === 'a_verifier' && <span className="badge">À vérifier</span>}
         </span>
       </div>
-      <span className="pastille" style={{ '--cat': couleurCategorie(ticket.categorie) }}>{ticket.categorie}</span>
+      <span className="pastille" style={{ '--cat': couleurCategorie(categories, ticket.categorie) }}>{ticket.categorie}</span>
       <span className={`montant ${barre ? 'barre' : ''} ${!ticket.debite && !ticket.especes ? 'a-debiter' : ''}`}>
         {euros(ticket.montant_cents)}
       </span>
@@ -70,7 +70,7 @@ export default function Ticket({ ticket, onChange, onRetire, onErreur }) {
         aria-label="Modifier le ticket" disabled={lecture}>
         <Icone nom="stylo" />
       </button>
-      {ouvert && !lecture && <Edition ticket={ticket} modifier={modifier} onFermer={() => setOuvert(false)}
+      {ouvert && !lecture && <Edition ticket={ticket} categories={categories} modifier={modifier} onFermer={() => setOuvert(false)}
         onSupprime={onRetire} onErreur={onErreur} onChange={onChange} />}
     </li>
   )
@@ -94,7 +94,7 @@ function Vignette({ ticket }) {
   )
 }
 
-function Edition({ ticket, modifier, onFermer, onSupprime, onErreur, onChange }) {
+function Edition({ ticket, categories, modifier, onFermer, onSupprime, onErreur, onChange }) {
   const [montant, setMontant] = useState(eurosSaisie(ticket.montant_cents))
   const premier = useRef(null)
   useEffect(() => { if (ticket.statut === 'a_verifier' && !ticket.magasin) premier.current?.focus() }, []) // eslint-disable-line react-hooks/exhaustive-deps
@@ -128,7 +128,7 @@ function Edition({ ticket, modifier, onFermer, onSupprime, onErreur, onChange })
         <label>Montant (€)<input inputMode="decimal" value={montant} onChange={(e) => setMontant(e.target.value)} onBlur={enregistrerMontant} /></label>
         <label>Catégorie
           <select value={ticket.categorie} onChange={(e) => modifier({ categorie: e.target.value })}>
-            {CATEGORIES.map((c) => <option key={c.nom}>{c.nom}</option>)}
+            {categories.map((c) => <option key={c.nom}>{c.nom}</option>)}
           </select>
         </label>
         <label className="case"><input type="checkbox" checked={ticket.especes} onChange={(e) => modifier({ especes: e.target.checked })} /> Payé en espèces</label>

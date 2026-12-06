@@ -18,6 +18,7 @@ const ecranDuHash = () => ECRANS.find((e) => `#/${e.id}` === window.location.has
 export default function App() {
   const [ecran, setEcran] = useState(ecranDuHash)
   const [resume, rechargerResume] = useCharge('/api/resume')
+  const [categories, rechargerCategories] = useCharge('/api/categories')
   const [miseAJour, setMiseAJour] = useState(false)
 
   useEffect(() => {
@@ -46,7 +47,7 @@ export default function App() {
         )}
       </aside>
       <main className="travail">
-        <Composant resume={resume} rechargerResume={rechargerResume} />
+        <Composant resume={resume} rechargerResume={rechargerResume} categories={categories ?? []} rechargerCategories={rechargerCategories} />
       </main>
       {miseAJour && <MiseAJour onFermer={() => setMiseAJour(false)} />}
     </div>

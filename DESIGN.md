@@ -163,7 +163,7 @@ A two-material palette: green-black slate with off-white chalk on the rail, cool
 - **Chalk Yellow** (`jaune`): reserved. The rail's « Reste à débiter » amount, the 3px underline under each amount not yet debited, and the gap area between bank and real balance in the balance chart (at 40% opacity; 60% in its legend key).
 
 ### Tertiary
-- **Category chalks** (`cat-alimentation`, `cat-maison`, `cat-hygiene-sante`, `cat-carburant-transport`, `cat-vetements`, `cat-loisirs`, `cat-autre`): a fixed mid-tone set, chosen to stay separable for colour-blind readers. Each category keeps its colour everywhere: as the dot and a 13% oklab tint in the row's pill, and as the bar and dot in the category chart. Source of truth is the `CATEGORIES` list in `frontend/src/api.js`.
+- **Category chalks** (`cat-alimentation`, `cat-maison`, `cat-hygiene-sante`, `cat-carburant-transport`, `cat-vetements`, `cat-loisirs`, `cat-autre`): a fixed mid-tone set, chosen to stay separable for colour-blind readers. Each category keeps its colour everywhere: as the dot and a 13% oklab tint in the row's pill, and as the bar and dot in the category chart. The person can add, rename and recolour categories in Réglages; colours come only from the `COULEURS` palette (`frontend/src/api.js`, mirrored in `app/categories.py`), which adds Brun `#a8765a` and Indigo `#5f6fb0` and never yellow or red. Each category's colour is read from `/api/categories`.
 
 ### Neutral
 - **Chalk White** (`craie`): text and amounts on the slate; checkmark stroke in the checked box.
@@ -179,7 +179,7 @@ A two-material palette: green-black slate with off-white chalk on the rail, cool
 ### Named Rules
 **The Chalk Yellow Rule.** Yellow marks money not yet debited and nothing else: no highlights, no warnings, no decoration. If an amount has been debited or paid in cash, it loses its yellow.
 
-**The One Colour Per Category Rule.** A category's colour is fixed in `CATEGORIES` and reused wherever the category appears; never pick chart colours independently.
+**The One Colour Per Category Rule.** A category's colour is stored with the category (`/api/categories`, picked from `COULEURS`) and reused wherever the category appears; never pick chart colours independently.
 
 **The Slate Is Structure Rule.** Slate is the frame and the primary action, not an accent. Chart bars in their resting state use a muted slate grey (#7d8c83) so the selected month in full slate stands out.
 
@@ -275,7 +275,7 @@ Inline SVG on Paper cards with a disclosure table of the data below each chart. 
 ### Do:
 - **Do** keep the real balance in Kalam 700 on the slate, sized in container units so it never wraps.
 - **Do** use Chalk Yellow (#f2c94c) only for money not yet debited: the rail's « reste à débiter », the 3px amount underline, the chart gap area.
-- **Do** take every category colour from `CATEGORIES` in `frontend/src/api.js`.
+- **Do** take every category colour from the loaded categories (`couleurCategorie` in `frontend/src/api.js`).
 - **Do** set amounts in tabular figures, right-aligned, in French euro format.
 - **Do** separate surfaces with 1px Hairline borders on Paper over Cool Ground.
 - **Do** keep the strike-and-rewrite motion under `prefers-reduced-motion` handling: show the end state, skip the animation.

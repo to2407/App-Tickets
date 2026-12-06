@@ -1,17 +1,15 @@
 // Accès à l'API locale et formats français.
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-// Craies de couleur, tons moyens : assez pâles pour l'ardoise, assez nettes pour les graphiques (palette validée daltonisme).
-export const CATEGORIES = [
-  { nom: 'Alimentation', couleur: '#4f9e5e' },
-  { nom: 'Maison', couleur: '#d97aa0' },
-  { nom: 'Hygiène & santé', couleur: '#3f86d4' },
-  { nom: 'Carburant & transport', couleur: '#e07f4f' },
-  { nom: 'Vêtements', couleur: '#8c78d4' },
-  { nom: 'Loisirs', couleur: '#1fa58f' },
-  { nom: 'Autre', couleur: '#9aa19b' },
+// Craies de couleur des rubriques, tons moyens : assez pâles pour l'ardoise, assez nettes pour les graphiques.
+// Même liste que COULEURS dans app/categories.py (ni jaune : argent pas encore débité ; ni rouge : erreur).
+export const COULEURS = [
+  { valeur: '#4f9e5e', nom: 'vert' }, { valeur: '#d97aa0', nom: 'rose' }, { valeur: '#3f86d4', nom: 'bleu' },
+  { valeur: '#e07f4f', nom: 'orange' }, { valeur: '#8c78d4', nom: 'violet' }, { valeur: '#1fa58f', nom: 'turquoise' },
+  { valeur: '#9aa19b', nom: 'gris' }, { valeur: '#a8765a', nom: 'brun' }, { valeur: '#5f6fb0', nom: 'indigo' },
 ]
-export const couleurCategorie = (nom) => (CATEGORIES.find((c) => c.nom === nom) ?? CATEGORIES[6]).couleur
+/** Couleur d'une rubrique (liste chargée par App depuis /api/categories) ; gris si elle n'existe plus. */
+export const couleurCategorie = (categories, nom) => categories?.find((c) => c.nom === nom)?.couleur ?? '#9aa19b'
 
 export async function api(chemin, { methode = 'GET', json, corps } = {}) {
   const r = await fetch(chemin, {

@@ -3,7 +3,7 @@ import { api, euros, lireEuros, useCharge } from './api.js'
 import Icone from './icones.jsx'
 import Ticket from './Ticket.jsx'
 
-export default function Pointer({ resume, rechargerResume }) {
+export default function Pointer({ resume, rechargerResume, categories }) {
   const [nonDebites, recharger, erreurChargement] = useCharge('/api/tickets?debite=false')
   // Un ticket payé en espèces ne sera jamais débité : il quitte la liste une fois vérifié.
   const tickets = nonDebites?.filter((t) => !(t.especes && t.statut === 'ok'))
@@ -78,7 +78,7 @@ export default function Pointer({ resume, rechargerResume }) {
         <>
           <p className="consigne">{total} ticket{total > 1 ? 's' : ''} pas encore débité{total > 1 ? 's' : ''}. Cochez « Débité » quand la dépense apparaît sur votre compte (Espace pour cocher, flèches pour passer au suivant).</p>
           <ul className="tickets" ref={liste}>
-            {tickets.map((t) => <Ticket key={t.id} ticket={t} onChange={toutRecharger} onRetire={retirer} onErreur={setErreur} />)}
+            {tickets.map((t) => <Ticket key={t.id} ticket={t} categories={categories} onChange={toutRecharger} onRetire={retirer} onErreur={setErreur} />)}
           </ul>
         </>
       ))}

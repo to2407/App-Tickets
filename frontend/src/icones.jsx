@@ -16,6 +16,7 @@ const chemins = {
   suivant: 'M9 6l6 6-6 6',
   sauvegarde: 'M12 4v11 M7 10l5 5 5-5 M5 20h14',
   restaurer: 'M12 20V9 M7 14l5-5 5 5 M5 4h14',
+  plus: 'M12 5v14 M5 12h14',
 }
 
 export default function Icone({ nom, taille = 18 }) {

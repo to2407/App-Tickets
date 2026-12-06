@@ -10,7 +10,7 @@ const decaler = (mois, n) => {
 }
 const moisAbrege = (aaaamm) => new Date(`${aaaamm}-15T12:00:00`).toLocaleDateString('fr-FR', { month: 'short' }).replace('.', '')
 
-export default function Indicateurs() {
+export default function Indicateurs({ categories }) {
   const [mois, setMois] = useState(moisCourant)
   const [d] = useCharge(`/api/indicateurs?mois=${mois}`)
 
@@ -34,7 +34,7 @@ export default function Indicateurs() {
             <BarresMois evolution={d.evolution} mois={mois} onChoisir={setMois} />
           </Carte>
           <Carte classe="etroite" titre={`Par catégorie · ${nomMois(mois)}`} table={d.par_categorie.map((c) => [c.nom, euros(c.total_cents)])}>
-            <BarresHorizontales lignes={d.par_categorie.map((c) => ({ nom: c.nom, valeur: c.total_cents, couleur: couleurCategorie(c.nom) }))} />
+            <BarresHorizontales lignes={d.par_categorie.map((c) => ({ nom: c.nom, valeur: c.total_cents, couleur: couleurCategorie(categories, c.nom) }))} />
           </Carte>
           <Carte classe="pleine" titre={`Magasins où vous dépensez le plus · ${nomMois(mois)}`} table={d.top_magasins.map((m) => [m.nom, `${euros(m.total_cents)} (${m.nombre} ticket${m.nombre > 1 ? 's' : ''})`])}>
             <BarresHorizontales lignes={d.top_magasins.map((m) => ({ nom: m.nom, valeur: m.total_cents, detail: `${m.nombre} ticket${m.nombre > 1 ? 's' : ''}` }))} />

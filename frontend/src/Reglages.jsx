@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
-import { api, useCharge } from './api.js'
+import { api, COULEURS, useCharge } from './api.js'
 import Icone from './icones.jsx'
 
-export default function Reglages({ rechargerResume }) {
+export default function Reglages({ rechargerResume, categories, rechargerCategories }) {
   const [reglages, recharger] = useCharge('/api/reglages')
   const [cle, setCle] = useState('')
   const [message, setMessage] = useState(null)
@@ -20,7 +20,7 @@ export default function Reglages({ rechargerResume }) {
     e.target.value = ''
     if (!f || !window.confirm(`Remplacer tous les tickets actuels par ceux de « ${f.name} » ?\nUne copie de l'état actuel sera gardée dans le dossier TicketsCourses/sauvegardes.`)) return
     const corps = new FormData(); corps.append('fichier', f)
-    try { await api('/api/restauration', { methode: 'POST', corps }); rechargerResume(); setMessage({ ok: true, texte: 'Sauvegarde restaurée.' }) } catch (err) { setMessage({ texte: err.message }) }
+    try { await api('/api/restauration', { methode: 'POST', corps }); rechargerResume(); rechargerCategories(); setMessage({ ok: true, texte: 'Sauvegarde restaurée.' }) } catch (err) { setMessage({ texte: err.message }) }
   }
 
   return (
@@ -41,6 +41,8 @@ export default function Reglages({ rechargerResume }) {
         <button type="submit" className="bouton principal"><Icone nom="valider" /> Enregistrer</button>
       </form>
 
+      <Rubriques categories={categories} recharger={rechargerCategories} setMessage={setMessage} />
+
       <div className="bloc">
         <h2>Sauvegarde</h2>
         <p>Les tickets et leurs photos sont rangés dans le dossier <strong>Documents/TicketsCourses</strong> de ce Mac. Pensez à garder une copie ailleurs (clé USB, Drive…).</p>
@@ -51,5 +53,81 @@ export default function Reglages({ rechargerResume }) {
         </div>
       </div>
     </section>
+  )
+}
+
+function Rubriques({ categories, recharger, setMessage }) {
+  const [nouvelle, setNouvelle] = useState('')
+  const [palette, setPalette] = useState(null) // rubrique dont on choisit la couleur
+
+  async function envoyer(chemin, options, texte) {
+    let ok = true
+    try { await api(chemin, options); setMessage(texte && { ok: true, texte }) } catch (err) { ok = false; setMessage({ texte: err.message }) }
+    recharger()
+    return ok
+  }
+  const url = (nom) => `/api/categories/${encodeURIComponent(nom)}`
+
+  async function ajouter(e) {
+    e.preventDefault()
+    if (!nouvelle.trim()) return
+    await envoyer('/api/categories', { methode: 'POST', json: { nom: nouvelle } }, `Rubrique « ${nouvelle.trim()} » ajoutée.`)
+    setNouvelle('')
+  }
+
+  async function renommer(c, e) {
+    const champ = e.target
+    const nom = champ.value.trim()
+    if (!nom) { champ.value = c.nom; return }
+    if (nom !== c.nom && !await envoyer(url(c.nom), { methode: 'PUT', json: { nom } }, `« ${c.nom} » s'appelle maintenant « ${nom} ».`)) {
+      champ.value = c.nom // refusé (nom déjà pris…) : on remet l'ancien
+    }
+  }
+
+  function supprimer(c) {
+    const question = c.nb_tickets
+      ? `Supprimer la rubrique « ${c.nom} » ?
+${c.nb_tickets === 1 ? 'Son ticket passera' : `Ses ${c.nb_tickets} tickets passeront`} dans « Autre ».`
+      : `Supprimer la rubrique « ${c.nom} » ?`
+    if (window.confirm(question)) envoyer(url(c.nom), { methode: 'DELETE' }, `Rubrique « ${c.nom} » supprimée.`)
+  }
+
+  return (
+    <div className="bloc">
+      <h2>Rubriques</h2>
+      <p>Les rubriques classent les tickets et colorent les graphiques. Gemini range chaque nouveau ticket dans l'une d'elles. Pour renommer, modifiez le nom puis cliquez ailleurs.</p>
+      <ul className="rubriques">
+        {categories.map((c) => {
+          const fixe = c.nom === 'Autre'
+          return (
+            <li key={c.nom} className="rubrique">
+              <button type="button" className="teinte" style={{ '--cat': c.couleur }} aria-expanded={palette === c.nom}
+                aria-label={`Couleur de « ${c.nom} »`} onClick={() => setPalette(palette === c.nom ? null : c.nom)} />
+              {fixe
+                ? <span className="rubrique-nom fixe">Autre <span className="petit">· pour ce qui n'entre nulle part ailleurs</span></span>
+                : <input className="rubrique-nom" defaultValue={c.nom} key={c.nom} maxLength={40} aria-label={`Nom de la rubrique « ${c.nom} »`}
+                    onBlur={(e) => renommer(c, e)} onKeyDown={(e) => e.key === 'Enter' && e.target.blur()} />}
+              <span className="petit rubrique-nombre">{c.nb_tickets} ticket{c.nb_tickets > 1 ? 's' : ''}</span>
+              {fixe
+                ? <span className="bouton-icone-place" />
+                : <button type="button" className="bouton-icone" aria-label={`Supprimer « ${c.nom} »`} title="Supprimer" onClick={() => supprimer(c)}><Icone nom="corbeille" /></button>}
+              {palette === c.nom && (
+                <div className="palette" role="radiogroup" aria-label={`Couleur de « ${c.nom} »`}>
+                  {COULEURS.map((k) => (
+                    <button key={k.valeur} type="button" role="radio" aria-checked={k.valeur === c.couleur} aria-label={k.nom} title={k.nom}
+                      className="teinte" style={{ '--cat': k.valeur }}
+                      onClick={() => { setPalette(null); envoyer(url(c.nom), { methode: 'PUT', json: { nom: c.nom, couleur: k.valeur } }) }} />
+                  ))}
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      <form className="actions" onSubmit={ajouter}>
+        <input value={nouvelle} onChange={(e) => setNouvelle(e.target.value)} maxLength={40} placeholder="Nouvelle rubrique (ex. Animaux)" aria-label="Nom de la nouvelle rubrique" />
+        <button type="submit" className="bouton" disabled={!nouvelle.trim()}><Icone nom="plus" /> Ajouter</button>
+      </form>
+    </div>
   )
 }

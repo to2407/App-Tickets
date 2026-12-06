@@ -17,7 +17,7 @@ def refus(monkeypatch, code, corps):
 
 def appeler():
     with pytest.raises(RuntimeError) as e:
-        gemini.appeler("cle", "modele", b"photo", "image/jpeg", "prompt")
+        gemini.appeler("cle", "modele", b"photo", "image/jpeg", ["Alimentation", "Autre"])
     return str(e.value)
 
 
