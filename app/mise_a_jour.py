@@ -55,7 +55,8 @@ def verifier(actuelle: str, lire: Callable[[str], dict] = lire_json) -> dict:
             raise ErreurMiseAJour("Aucune version n'est encore publiée.") from e
         raise ErreurMiseAJour(f"Le serveur des mises à jour ne répond pas correctement (erreur {e.code}).") from e
     except (urllib.error.URLError, TimeoutError, OSError) as e:
-        raise ErreurMiseAJour("Impossible de joindre le serveur des mises à jour : vérifiez la connexion internet.") from e
+        raise ErreurMiseAJour("Impossible de joindre le serveur des mises à jour : vérifiez la connexion internet. "
+                              f"(Détail : {getattr(e, 'reason', e)})") from e
     derniere = rel.get("tag_name", "").lstrip("vV")
     prefixe = f"https://github.com/{DEPOT}/releases/download/".lower()  # GitHub ignore la casse
     asset = next((a for a in rel.get("assets", []) if a.get("name") == FICHIER_MAC), None)

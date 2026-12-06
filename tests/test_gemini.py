@@ -34,3 +34,13 @@ def test_photo_refusee_ne_met_pas_la_cle_en_cause(monkeypatch):
     message = appeler()
     assert "Clé" not in message
     assert "photo" in message
+
+
+def test_gemini_injoignable_donne_la_cause_technique(monkeypatch):
+    def urlopen(req, timeout):
+        raise urllib.error.URLError("[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed")
+    monkeypatch.setattr(gemini.urllib.request, "urlopen", urlopen)
+
+    message = appeler()
+
+    assert "connexion internet" in message and "CERTIFICATE_VERIFY_FAILED" in message

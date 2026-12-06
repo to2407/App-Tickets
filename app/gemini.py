@@ -68,7 +68,7 @@ def appeler(cle: str, modele: str, image: bytes, mime: str, categories: list[str
             raise RuntimeError(CLE_REFUSEE) from e
         raise RuntimeError(ERREURS.get(e.code, f"Gemini a répondu une erreur ({e.code}).")) from e
     except (urllib.error.URLError, TimeoutError) as e:
-        raise RuntimeError("Gemini injoignable : vérifiez la connexion internet.") from e
+        raise RuntimeError(f"Gemini injoignable : vérifiez la connexion internet. (Détail : {getattr(e, 'reason', e)})") from e
 
 
 def interpreter(reponse: dict, categories: list[str]) -> dict:

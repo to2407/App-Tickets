@@ -1,13 +1,14 @@
 [project]
 name = "tickets-courses"
-version = "0.1.4"
+version = "0.1.5"
 description = "Application locale de pointage des tickets de courses : solde réel, historique, indicateurs."
 requires-python = ">=3.11"
 dependencies = [
     "fastapi>=0.110",
     "uvicorn>=0.29",
     "python-multipart>=0.0.9",
-    "certifi",               # certificats HTTPS dans l'app Mac (Gemini, mises à jour)
+    "certifi",               # certificats HTTPS dans l'app Mac (Gemini, mises à jour)…
+    "truststore>=0.10",      # …ou plutôt ceux du trousseau du Mac, comme Safari
     "segno>=1.6",             # QR code pour l'envoi depuis le téléphone (pur Python)
 ]
 

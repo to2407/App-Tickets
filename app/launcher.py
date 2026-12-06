@@ -84,6 +84,9 @@ def verify() -> dict:
         finally:
             server.stop()
     if paths.FROZEN:  # Gemini et les mises à jour passent par HTTPS : les certificats doivent être trouvés
+        import ssl
+
+        report["trousseau"] = ssl.SSLContext.__module__.startswith("truststore")
         try:
             urllib.request.urlopen("https://generativelanguage.googleapis.com/", timeout=15).close()  # noqa: S310
             report["https"] = True
@@ -92,7 +95,8 @@ def verify() -> dict:
         except urllib.error.URLError as e:
             report["https"] = f"{e.reason}"
     report["ok"] = bool("reste_a_debiter_cents" in report["resume"]
-                        and ((report["interface"] and report["page"] and report["fenetre"] and report["https"] is True)
+                        and ((report["interface"] and report["page"] and report["fenetre"] and report["https"] is True
+                             and (report["trousseau"] or sys.platform != "darwin"))
                              or not paths.FROZEN))
     return report
 
@@ -102,6 +106,12 @@ def main(argv: list[str] | None = None) -> int:
         import certifi
 
         os.environ["SSL_CERT_FILE"] = certifi.where()
+        try:  # mieux : ceux du trousseau du Mac, comme Safari (antivirus ou réseau qui filtre HTTPS, certificats ajoutés)
+            import truststore
+
+            truststore.inject_into_ssl()
+        except ImportError:
+            pass  # reste certifi
     parser = argparse.ArgumentParser(prog="tickets-courses", description=TITRE)
     parser.add_argument("--navigateur", action="store_true", help="ouvrir l'interface dans le navigateur")
     parser.add_argument("--verifier", action="store_true", help="vérifier le serveur et l'interface, sans fenêtre")
