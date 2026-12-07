@@ -38,3 +38,45 @@ def test_le_dernier_solde_saisi_fait_foi(client):
     client.post("/api/soldes", json={"montant_cents": 42000})
 
     assert client.get("/api/resume").json()["solde_banque_cents"] == 42000
+
+
+def mouvements(client):
+    return client.get("/api/resume").json()["mouvements_depuis_solde_cents"]
+
+
+def test_les_tickets_coches_depuis_le_dernier_solde_expliquent_la_banque(client, ticket):
+    # Vérifieur : banque attendue = dernier solde + mouvements cochés depuis.
+    client.post("/api/soldes", json={"montant_cents": 50000})
+    courses = ticket(30000)
+    remboursement = ticket(2000, credit=True)
+    ticket(1000)  # pas encore débité : la banque ne l'a pas vu
+    client.patch(f"/api/tickets/{courses['id']}", json={"debite": True})
+    client.patch(f"/api/tickets/{remboursement['id']}", json={"debite": True})
+
+    assert mouvements(client) == -30000 + 2000
+
+
+def test_un_ticket_coche_avant_le_dernier_solde_est_deja_dans_la_banque(client, ticket):
+    client.post("/api/soldes", json={"montant_cents": 50000})
+    t = ticket(30000)
+    client.patch(f"/api/tickets/{t['id']}", json={"debite": True})
+    client.post("/api/soldes", json={"montant_cents": 20000})
+
+    assert mouvements(client) == 0
+
+
+def test_decocher_un_ticket_le_retire_des_mouvements(client, ticket):
+    client.post("/api/soldes", json={"montant_cents": 50000})
+    t = ticket(30000)
+    client.patch(f"/api/tickets/{t['id']}", json={"debite": True})
+    client.patch(f"/api/tickets/{t['id']}", json={"debite": False})
+
+    assert mouvements(client) == 0
+
+
+def test_les_especes_ne_passent_pas_par_la_banque(client, ticket):
+    client.post("/api/soldes", json={"montant_cents": 50000})
+    t = ticket(1500, especes=True)
+    client.patch(f"/api/tickets/{t['id']}", json={"debite": True})
+
+    assert mouvements(client) == 0

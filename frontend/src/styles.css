@@ -55,6 +55,14 @@ a { color: var(--ardoise); text-underline-offset: 3px; }
 .craie-aide { font-size: 13px; color: var(--craie-douce); margin-top: 6px; max-width: 24ch; }
 @keyframes ecrire { from { clip-path: inset(0 100% 0 0); opacity: 0.4; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
 
+.verifier { font-size: 13px; color: var(--craie-douce); }
+.verifier summary { cursor: pointer; padding: 6px 0; }
+.verifier dl { display: grid; grid-template-columns: 1fr auto; gap: 4px 10px; margin: 8px 0 10px; }
+.verifier dd { margin: 0; text-align: right; color: var(--craie); font-variant-numeric: tabular-nums; }
+.verifier label { color: var(--craie-douce); }
+.verifier input { color: var(--encre); width: 100%; }
+.verdict { margin-top: 8px; color: var(--craie); }
+.verdict.ecart { color: #ffb4a8; }
 .ardoise nav { display: flex; flex-direction: column; gap: 2px; }
 .ardoise nav a {
   display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px;

@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS tickets (
     debite INTEGER NOT NULL DEFAULT 0,         -- pour un crédit : « Crédité »
     credit INTEGER NOT NULL DEFAULT 0,         -- de l'argent qui rentre (remboursement, salaire…)
     auto INTEGER NOT NULL DEFAULT 0,           -- ajouté par une ligne automatique
+    debite_pendant INTEGER,                    -- id du solde saisi en dernier quand « Débité » a été coché
     photo TEXT,
     statut TEXT NOT NULL DEFAULT 'ok',      -- lecture | a_verifier | ok
     note TEXT,                              -- message de lecture (erreur Gemini, clé absente…)
@@ -58,6 +59,8 @@ class Db:
             colonnes = {r[1] for r in c.execute("PRAGMA table_info(tickets)")}
             for col in sorted({"credit", "auto"} - colonnes):  # base d'avant les crédits ou les lignes automatiques
                 c.execute(f"ALTER TABLE tickets ADD COLUMN {col} INTEGER NOT NULL DEFAULT 0")
+            if "debite_pendant" not in colonnes:  # base d'avant le vérifieur de solde
+                c.execute("ALTER TABLE tickets ADD COLUMN debite_pendant INTEGER")
             if not c.execute("SELECT 1 FROM categories LIMIT 1").fetchone():
                 c.executemany("INSERT INTO categories (nom, couleur) VALUES (?, ?)", PAR_DEFAUT)
 

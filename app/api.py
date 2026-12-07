@@ -296,6 +296,8 @@ def create_app(data_dir: Path, appeler_gemini=gemini.appeler, frontend: Path | N
             get_ticket(c, ticket_id)
             if champs.get("categorie") is not None:
                 champs["categorie"] = verifier_categorie(c, champs["categorie"])
+            if "debite" in champs:  # pour le vérifieur : coché pendant quel pointage
+                champs["debite_pendant"] = c.execute("SELECT MAX(id) FROM soldes").fetchone()[0] if champs["debite"] else None
             if champs:
                 # Noms de colonnes : uniquement ceux du modèle TicketPatch.
                 sets = ", ".join(f"{k} = ?" for k in champs)
@@ -348,6 +350,7 @@ def create_app(data_dir: Path, appeler_gemini=gemini.appeler, frontend: Path | N
             recurrentes.generer(c, auj)
             solde = c.execute("SELECT montant_cents, saisi_le FROM soldes ORDER BY id DESC LIMIT 1").fetchone()
             reste, recevoir = indicateurs.reste_a_debiter(c), indicateurs.a_recevoir(c)
+            mouvements = indicateurs.mouvements_depuis_solde(c)
             # Lignes automatiques des jours suivants ce mois-ci ; celles déjà arrivées sont dans les tickets.
             a_venir = [recurrente_dict(r) for r in c.execute(
                 "SELECT * FROM recurrentes WHERE prochaine <= ? ORDER BY prochaine, id", (fin_mois.isoformat(),))]
@@ -360,6 +363,7 @@ def create_app(data_dir: Path, appeler_gemini=gemini.appeler, frontend: Path | N
             "solde_saisi_le": solde["saisi_le"] if solde else None,
             "reste_a_debiter_cents": reste,
             "a_recevoir_cents": recevoir,
+            "mouvements_depuis_solde_cents": mouvements,
             "solde_reel_cents": reel,
             "a_venir": a_venir,
             "fin_mois": fin_mois.isoformat(),

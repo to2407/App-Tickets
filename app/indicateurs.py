@@ -29,6 +29,12 @@ def en_attente(c) -> int:
     return reste_a_debiter(c) - a_recevoir(c)
 
 
+def mouvements_depuis_solde(c) -> int:
+    """Ce que les tickets cochés depuis le dernier solde saisi ont dû changer à la banque (débit < 0, crédit > 0)."""
+    return c.execute("SELECT COALESCE(SUM(CASE WHEN credit THEN montant_cents ELSE -montant_cents END), 0) FROM tickets "
+                     "WHERE debite AND NOT especes AND debite_pendant = (SELECT MAX(id) FROM soldes)").fetchone()[0]
+
+
 def calculer(c, mois: str) -> dict:
     def total(m: str) -> tuple[int, int]:
         return tuple(c.execute(f"SELECT COALESCE(SUM({MONTANT}), 0), COUNT(*) - COALESCE(SUM(credit), 0) FROM tickets "  # noqa: S608

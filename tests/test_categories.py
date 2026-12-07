@@ -104,7 +104,8 @@ def test_sauvegarde_d_avant_les_rubriques_redonne_les_rubriques_de_depart(client
     assert "Animaux" not in noms(client) and "Maison" in noms(client)
     assert client.get("/api/categories").json()[1]["nb_tickets"] == 1
     t = client.get("/api/tickets").json()[0]
-    assert t["credit"] is False and t["auto"] is False  # colonnes ajoutées aux bases plus anciennes
+    assert t["credit"] is False and t["auto"] is False and t["debite_pendant"] is None  # colonnes ajoutées aux bases plus anciennes
+    assert client.get("/api/resume").json()["mouvements_depuis_solde_cents"] == 0
 
 
 def test_rubrique_avec_une_barre_oblique_se_renomme_et_se_supprime(client):

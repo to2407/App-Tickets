@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { euros, useCharge } from './api.js'
+import { euros, lireEuros, useCharge } from './api.js'
 import Icone from './icones.jsx'
 import Pointer from './Pointer.jsx'
 import Historique from './Historique.jsx'
@@ -33,6 +33,7 @@ export default function App() {
       <aside className="ardoise">
         <div className="marque"><Icone nom="ardoise" /> Tickets de courses</div>
         <Ardoise resume={resume} />
+        {resume?.solde_banque_cents != null && <VerifierSolde resume={resume} />}
         <nav aria-label="Écrans">
           {ECRANS.map((e) => (
             <a key={e.id} href={`#/${e.id}`} aria-current={e.id === ecran.id ? 'page' : undefined}>
@@ -91,5 +92,33 @@ function Ardoise({ resume }) {
         </div>
       )}
     </div>
+  )
+}
+
+/** Les tickets cochés depuis le dernier solde saisi expliquent-ils le solde de la banque aujourd'hui ? */
+function VerifierSolde({ resume }) {
+  const [valeur, setValeur] = useState('')
+  const attendu = resume.solde_banque_cents + resume.mouvements_depuis_solde_cents
+  const banque = lireEuros(valeur)
+  const ecart = banque == null ? null : banque - attendu
+  const signe = (c) => (c > 0 ? `+ ${euros(c)}` : c < 0 ? `− ${euros(-c)}` : euros(0))
+  return (
+    <details className="verifier">
+      <summary>Vérifier le solde</summary>
+      <dl>
+        <dt>Dernier solde saisi</dt><dd>{euros(resume.solde_banque_cents)}</dd>
+        <dt>Tickets cochés depuis</dt><dd>{signe(resume.mouvements_depuis_solde_cents)}</dd>
+        <dt>Banque attendue</dt><dd><b>{euros(attendu)}</b></dd>
+      </dl>
+      <label>Solde de la banque aujourd'hui
+        <input inputMode="decimal" value={valeur} onChange={(e) => setValeur(e.target.value)} placeholder="ex. 508,15" />
+      </label>
+      {ecart != null && (
+        <p className={`verdict ${ecart ? 'ecart' : 'juste'}`} aria-live="polite">
+          {ecart ? `Écart : ${signe(ecart)}. Un ticket manque, une case n'est pas cochée, ou la banque a fait une opération inconnue.`
+            : 'Écart : 0,00 €. Tout est comptabilisé.'}
+        </p>
+      )}
+    </details>
   )
 }
